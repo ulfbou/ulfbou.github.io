@@ -7,7 +7,7 @@ spec=importlib.util.spec_from_file_location('article_parity',MODULE); parity=imp
 PIN=ROOT/'tools/article-package/parity/pin.json'; ZIP=ROOT/'tools/article-package/parity/fixtures/articles-parity.zip'
 class ParityTests(unittest.TestCase):
  def test_pin_and_archive(self):
-  pin=parity.load_pin(PIN);self.assertEqual(parity.digest_file(ZIP),pin['archiveSha256']);self.assertEqual(pin['expectedSlugs'],['bias','sycophancy'])
+  pin=parity.load_pin(PIN);self.assertEqual(parity.digest_file(ZIP),pin['archiveSha256']);self.assertEqual(pin['expectedSlugs'],['bias','overconfident','sycophancy'])
  def test_fixture_regeneration_is_byte_reproducible(self):
   before=ZIP.read_bytes();subprocess.run(['python',str(ROOT/'tools/article-package/parity/generate_fixture.py')],cwd=ROOT,check=True,capture_output=True);self.assertEqual(before,ZIP.read_bytes())
  def test_closed_pin_failures(self):
