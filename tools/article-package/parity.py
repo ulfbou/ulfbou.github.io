@@ -32,7 +32,7 @@ def load_pin(p:Path)->dict[str,Any]:
  if v['assetName']!=f"articles-{v['publicationId']}.zip":raise ParityError('asset name mismatch')
  if not re.fullmatch(r'[0-9a-f]{64}',v['archiveSha256']):raise ParityError('invalid archive SHA-256')
  if v['product']!='articles' or v['fixtureOnly'] is not True:raise ParityError('wrong product or non-fixture pin')
- if v['expectedSlugs']!=['bias','sycophancy']:raise ParityError('wrong expected slugs')
+ if v['expectedSlugs']!=['bias','overconfident','sycophancy']:raise ParityError('wrong expected slugs')
  return v
 def safe_member(info:zipfile.ZipInfo)->str:
  n=info.filename; p=PurePosixPath(n)
@@ -124,7 +124,7 @@ def main(argv:list[str]|None=None)->int:
   verification=semantic_package(package,pin);stages.append('package-validation')
   checks,images,canonical=compare(repo,local,package,final/'local/site',final/'external/site');stages.append('render-and-compare')
   after={str(p.relative_to(repo)):inventory_digest(tree_inventory(p)) for p in protected}; protected_report={k:{'before':before[k],'after':after[k],'unchanged':before[k]==after[k]} for k in before};checks.append({'name':'protected-paths','method':'complete file inventory and SHA-256 tree digest','result':'PASS' if all(v['unchanged'] for v in protected_report.values()) else 'FAIL'})
-  report.update({'representedProviderRevision':pin['providerCommit'],'fixtureIdentity':{'publicationId':pin['publicationId'],'releaseTag':pin['releaseTag'],'fixtureOnly':True},'archive':{'name':pin['assetName'],'sha256':pin['archiveSha256']},'contractVersion':pin['contractVersion'],'product':pin['product'],'verifiedPackageInventory':json.loads((package/'manifest.json').read_text(encoding='utf-8'))['files'],'orderedArticleSlugs':['sycophancy','bias'],'comparisons':checks,'canonicalUrlAssertions':canonical,'socialImages':images,'protectedPaths':protected_report,'completedStages':stages})
+  report.update({'representedProviderRevision':pin['providerCommit'],'fixtureIdentity':{'publicationId':pin['publicationId'],'releaseTag':pin['releaseTag'],'fixtureOnly':True},'archive':{'name':pin['assetName'],'sha256':pin['archiveSha256']},'contractVersion':pin['contractVersion'],'product':pin['product'],'verifiedPackageInventory':json.loads((package/'manifest.json').read_text(encoding='utf-8'))['files'],'orderedArticleSlugs':['overconfident','sycophancy','bias'],'comparisons':checks,'canonicalUrlAssertions':canonical,'socialImages':images,'protectedPaths':protected_report,'completedStages':stages})
   if all(c['result']=='PASS' for c in checks):report['verdict']=VERDICT_OK
   else:raise ParityError('one or more semantic comparisons failed')
  except Exception as e:

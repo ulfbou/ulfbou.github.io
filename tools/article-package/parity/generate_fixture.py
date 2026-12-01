@@ -18,7 +18,7 @@ def main()->int:
  articles=json.loads((SOURCE/'articles.json').read_text(encoding='utf-8'))
  series=json.loads((SOURCE/'series.json').read_text(encoding='utf-8'))
  selected=sorted((a for a in articles['articles'] if a['status']=='published'),key=lambda a:(a['publishedDate'],a['id']),reverse=True)
- if [a['slug'] for a in selected]!=['sycophancy','bias']: raise SystemExit('unexpected reviewed article set')
+ if [a['slug'] for a in selected]!=['overconfident','sycophancy','bias']: raise SystemExit('unexpected reviewed article set')
  write_json(work/'articles.json',{'schemaVersion':'1.0','articles':selected}); write_json(work/'series.json',series)
  projection=[]
  for a in selected:
@@ -38,7 +38,7 @@ def main()->int:
    info=zipfile.ZipInfo(p.relative_to(work).as_posix(),(1980,1,1,0,0,0)); info.compress_type=zipfile.ZIP_DEFLATED; info.external_attr=0o100644<<16; info.create_system=3
    z.writestr(info,p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
  digest=sha(OUT.read_bytes())
- pin={'schemaVersion':'1.0','providerRepository':'ulfbou/content','providerCommit':PROVIDER_COMMIT,'releaseTag':f'articles-{PUBLICATION_ID}','publicationId':PUBLICATION_ID,'assetName':f'articles-{PUBLICATION_ID}.zip','archiveSha256':digest,'contractVersion':'1.0','product':'articles','expectedSlugs':['bias','sycophancy'],'fixtureOnly':True}
+ pin={'schemaVersion':'1.0','providerRepository':'ulfbou/content','providerCommit':PROVIDER_COMMIT,'releaseTag':f'articles-{PUBLICATION_ID}','publicationId':PUBLICATION_ID,'assetName':f'articles-{PUBLICATION_ID}.zip','archiveSha256':digest,'contractVersion':'1.0','product':'articles','expectedSlugs':['bias','overconfident','sycophancy'],'fixtureOnly':True}
  write_json(PIN,pin); shutil.rmtree(work)
  print(json.dumps({'archive':str(OUT.relative_to(ROOT)),'sha256':digest,'bytes':OUT.stat().st_size},sort_keys=True)); return 0
 if __name__=='__main__':raise SystemExit(main())

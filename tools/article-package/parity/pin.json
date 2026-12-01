@@ -5,11 +5,12 @@
   "releaseTag": "articles-fixture-2026.11.24.1",
   "publicationId": "fixture-2026.11.24.1",
   "assetName": "articles-fixture-2026.11.24.1.zip",
-  "archiveSha256": "01bac0b74ddad6f24f4fbfbd08d89b9b05e45d1e83932d018ed0666a72412bf7",
+  "archiveSha256": "a1c4c36955013cc78369f5e32b334d0119f1043bf5e2c6b6c3e9ac537ca9ca26",
   "contractVersion": "1.0",
   "product": "articles",
   "expectedSlugs": [
     "bias",
+    "overconfident",
     "sycophancy"
   ],
   "fixtureOnly": true
