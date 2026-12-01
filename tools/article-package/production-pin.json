@@ -1,16 +1,17 @@
 {
-  "state": "configured",
+  "schemaVersion": "1.0",
   "providerRepository": "ulfbou/content",
-  "providerCommit": "c59f549ee2ea93ca84dbd8e17c5330f06edad1e2",
+  "providerCommit": "fa8bf34aacc2a2843c473b579c6f8f31643041a9",
   "releaseTag": "articles-2026.11.30.1",
   "publicationId": "2026.11.30.1",
-  "assetId": 792570387,
-  "assetFilename": "articles-2026.11.30.1.zip",
-  "archiveSha256": "1d9a91765027276c3fc7b160e7b8fcfbe888f7f5c9a21c08f11a2218a78ec6eb",
+  "assetName": "articles-2026.11.30.1.zip",
+  "archiveSha256": "f2d071aaa4407e65fb9998799fd85cc6a394b17a17be70aeaf15743d4fae58fe",
   "contractVersion": "1.0",
   "product": "articles",
   "expectedSlugs": [
     "bias",
+    "overconfident",
     "sycophancy"
-  ]
+  ],
+  "fixtureOnly": false
 }

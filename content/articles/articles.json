@@ -2,28 +2,28 @@
   "schemaVersion": "1.0",
   "articles": [
     {
-      "id": "article-bias",
-      "slug": "bias",
+      "id": "article-overconfident",
+      "slug": "overconfident",
       "status": "published",
-      "title": "Bias: Why Intelligence Repeats Its Training",
-      "deck": "Bias is not an opinion hidden in the machine. It is what happens when intelligence learns from repetition and mistakes frequency for truth.",
-      "description": "Why both humans and AI systems repeat their training — and why asking them to 'just be unbiased' does not work. The first part of Confidently Wrong.",
+      "title": "You’ve Seen It Everywhere. But Has It Been Established Anywhere?",
+      "deck": "How “maybe” becomes “is” while a claim travels through posts, summaries, slides, and decisions.",
+      "description": "How repetition, summarization, and polished presentation can make a plausible claim sound established without adding independent support. Part 3 of Confidently Wrong.",
       "author": "Ulf Bourelius",
       "language": "en",
-      "publishedDate": "2026-11-20",
-      "modifiedDate": "2026-11-20",
+      "publishedDate": "2026-11-30",
+      "modifiedDate": "2026-11-30",
       "readingMinutes": 8,
-      "bodyPath": "bodies/bias.md",
+      "bodyPath": "bodies/overconfident.md",
       "seriesId": "confidently-wrong",
-      "seriesPart": 1,
-      "socialImage": "/assets/social/articles/bias.png",
-      "canonicalPath": "/articles/bias/",
+      "seriesPart": 3,
+      "socialImage": "/assets/social/articles/overconfident.png",
+      "canonicalPath": "/articles/overconfident/",
       "editorialApproval": {
         "approved": true,
         "approvedBy": "Ulf Bourelius",
-        "approvedDate": "2026-11-20"
+        "approvedDate": "2026-11-30"
       },
-      "socialImageAlt": "Bias: Why Intelligence Repeats Its Training, Confidently Wrong Part 1."
+      "socialImageAlt": "You’ve Seen It Everywhere. But Has It Been Established Anywhere?, Confidently Wrong Part 3."
     },
     {
       "id": "article-sycophancy",
@@ -48,6 +48,30 @@
         "approvedDate": "2026-11-23"
       },
       "socialImageAlt": "Sycophancy: Why Intelligence Learns to Agree, Confidently Wrong Part 2."
+    },
+    {
+      "id": "article-bias",
+      "slug": "bias",
+      "status": "published",
+      "title": "Bias: Why Intelligence Repeats Its Training",
+      "deck": "Bias is not an opinion hidden in the machine. It is what happens when intelligence learns from repetition and mistakes frequency for truth.",
+      "description": "Why both humans and AI systems repeat their training — and why asking them to 'just be unbiased' does not work. The first part of Confidently Wrong.",
+      "author": "Ulf Bourelius",
+      "language": "en",
+      "publishedDate": "2026-11-20",
+      "modifiedDate": "2026-11-20",
+      "readingMinutes": 8,
+      "bodyPath": "bodies/bias.md",
+      "seriesId": "confidently-wrong",
+      "seriesPart": 1,
+      "socialImage": "/assets/social/articles/bias.png",
+      "canonicalPath": "/articles/bias/",
+      "editorialApproval": {
+        "approved": true,
+        "approvedBy": "Ulf Bourelius",
+        "approvedDate": "2026-11-20"
+      },
+      "socialImageAlt": "Bias: Why Intelligence Repeats Its Training, Confidently Wrong Part 1."
     }
   ]
 }
