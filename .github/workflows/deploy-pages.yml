@@ -1,116 +1,135 @@
 name: Deploy portfolio
-
 on:
   push:
-
+    branches: [master]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [article-release-promoted]
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: true
-
+  group: pages-production
+  cancel-in-progress: false
 jobs:
   build:
-    name: Build and upload Pages artifact
+    name: Acquire, build, and upload Pages artifact
     runs-on: ubuntu-latest
     timeout-minutes: 20
-
     steps:
-      - name: Check out pushed revision
+      - name: Check out website renderer
         uses: actions/checkout@v4
-
+        with:
+          ref: master
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-
+      - name: Acquire provider stable article release
+        env:
+          GH_TOKEN: ${{ secrets.CONTENT_RELEASE_READ_TOKEN }}
+        run: |
+          test -n "$GH_TOKEN" || { echo "CONTENT_RELEASE_READ_TOKEN is required" >&2; exit 2; }
+          python tools/article-package/acquire.py --output "$RUNNER_TEMP/article-release"
+      - name: Verify and stage acquired package
+        run: |
+          python tools/article-package/prepare_deployment.py \
+            "$RUNNER_TEMP/article-release/package" \
+            --source "$RUNNER_TEMP/article-source" \
+            --site src/Ulfbou.Site/wwwroot
       - name: Restore
         run: dotnet restore Ulfbou.Portfolio.slnx
-
       - name: Compile approved portfolio projection
         shell: bash
         run: |
           dotnet run --project src/Ulfbou.Portfolio.Generator/Ulfbou.Portfolio.Generator.csproj -- \
             src/content \
             src/Ulfbou.Site/wwwroot/data/generated/portfolio.json
-
-          git diff --exit-code -- \
-            src/Ulfbou.Site/wwwroot/data/generated/portfolio.json
-
-      - name: Generate approved article publication
+          git diff --exit-code -- src/Ulfbou.Site/wwwroot/data/generated/portfolio.json
+      - name: Render acquired article publication
         shell: bash
         run: |
           dotnet run --project src/Ulfbou.Articles/Ulfbou.Articles.csproj -- \
-            content/articles \
+            "$RUNNER_TEMP/article-source" \
             src/Ulfbou.Site/wwwroot/articles \
             src/Ulfbou.Site/wwwroot
-
       - name: Test
         run: dotnet test Ulfbou.Portfolio.slnx --no-restore -c Release
-
       - name: Publish static site
         run: |
           rm -rf publish
-          dotnet publish src/Ulfbou.Site/Ulfbou.Site.csproj \
-            --no-restore \
-            -c Release \
-            -o publish
-
+          dotnet publish src/Ulfbou.Site/Ulfbou.Site.csproj --no-restore -c Release -o publish
       - name: Verify deployment data authority
         shell: bash
         run: |
           test -f publish/wwwroot/index.html
           test -f publish/wwwroot/work/index.html
           test -f publish/wwwroot/articles/index.html
-          test -f publish/wwwroot/articles/bias/index.html
           test -f publish/wwwroot/articles/feed.xml
           test -f publish/wwwroot/data/generated/portfolio.json
           test -f publish/wwwroot/data/generated/articles.json
           test -f publish/wwwroot/sitemap.xml
           test ! -e publish/wwwroot/data/portfolio.json
-
       - name: Construct Pages artifact
         shell: bash
         run: |
           cp publish/wwwroot/index.html publish/wwwroot/404.html
           touch publish/wwwroot/.nojekyll
-
       - name: Verify publication artifact
         shell: bash
         run: |
           python tools/publication-baseline/cli.py publish/wwwroot \
             --source-revision "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/publication-baseline.json"
-
+      - name: Record deployment provenance
+        run: |
+          cp "$RUNNER_TEMP/article-release/acquisition.json" "$RUNNER_TEMP/article-acquisition.json"
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          acquisition = json.loads(Path(os.environ["RUNNER_TEMP"] + "/article-acquisition.json").read_text())
+          baseline = json.loads(Path(os.environ["RUNNER_TEMP"] + "/publication-baseline.json").read_text())
+          value = {
+              "schemaVersion": "1.0",
+              "websiteCommit": os.environ["GITHUB_SHA"],
+              "publicationId": acquisition["publicationId"],
+              "releaseId": acquisition["releaseId"],
+              "assetId": acquisition["assetId"],
+              "archiveSha256": acquisition["archiveSha256"],
+              "pagesArtifactSha256": baseline["artifact"]["sha256"],
+          }
+          Path(os.environ["RUNNER_TEMP"] + "/deployment-provenance.json").write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
+          PY
+      - name: Upload deployment evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: article-deployment-evidence-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/article-acquisition.json
+            ${{ runner.temp }}/publication-baseline.json
+            ${{ runner.temp }}/deployment-provenance.json
+          retention-days: 30
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages
           path: publish/wwwroot
           retention-days: 1
-
   deploy:
     name: Deploy Pages artifact
-    if: github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - name: Deploy GitHub Pages
         id: deployment
