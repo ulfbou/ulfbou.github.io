@@ -107,15 +107,6 @@ jobs:
           }
           Path(os.environ["RUNNER_TEMP"] + "/deployment-provenance.json").write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
           PY
-      - name: Upload deployment evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: article-deployment-evidence-${{ github.run_id }}
-          path: |
-            ${{ runner.temp }}/article-acquisition.json
-            ${{ runner.temp }}/publication-baseline.json
-            ${{ runner.temp }}/deployment-provenance.json
-          retention-days: 30
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
