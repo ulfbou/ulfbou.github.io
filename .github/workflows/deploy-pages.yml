@@ -1,4 +1,6 @@
 name: Deploy portfolio
+run-name: >-
+  ${{ github.event_name == 'repository_dispatch' && format('article-publication {0} correlation {1} attempt {2}', github.event.client_payload.publication_id, github.event.client_payload.correlation_id, github.event.client_payload.attempt) || format('Deploy portfolio {0}', github.sha) }}
 on:
   push:
     branches: [master]
@@ -13,7 +15,39 @@ concurrency:
   group: pages-production
   cancel-in-progress: false
 jobs:
+  validate-correlation:
+    if: github.event_name == 'repository_dispatch'
+    name: Validate provider correlation identity
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      correlation_id: ${{ steps.contract.outputs.correlation_id }}
+      publication_id: ${{ steps.contract.outputs.publication_id }}
+      attempt: ${{ steps.contract.outputs.attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Validate exact dispatch contract
+        id: contract
+        env:
+          CLIENT_PAYLOAD: ${{ toJson(github.event.client_payload) }}
+        run: |
+          printf '%s\n' "$CLIENT_PAYLOAD" > "$RUNNER_TEMP/client-payload.json"
+          python tools/article-package/correlation_contract.py \
+            --payload "$RUNNER_TEMP/client-payload.json" \
+            --output "$RUNNER_TEMP/correlation-identity.json" \
+            --github-output "$GITHUB_OUTPUT"
+      - name: Upload accepted identity evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: correlation-identity-${{ steps.contract.outputs.publication_id }}-${{ steps.contract.outputs.correlation_id }}-attempt-${{ steps.contract.outputs.attempt }}
+          path: ${{ runner.temp }}/correlation-identity.json
+          if-no-files-found: error
+          retention-days: 30
   build:
+    needs: [validate-correlation]
+    if: always() && (github.event_name != 'repository_dispatch' || needs.validate-correlation.result == 'success')
     name: Acquire, build, and upload Pages artifact
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -99,6 +133,11 @@ jobs:
           value = {
               "schemaVersion": "1.0",
               "websiteCommit": os.environ["GITHUB_SHA"],
+              "correlationId": os.environ.get("CORRELATION_ID", ""),
+              "providerRepository": os.environ.get("PROVIDER_REPOSITORY", ""),
+              "providerCommit": os.environ.get("PROVIDER_COMMIT", ""),
+              "releaseTag": os.environ.get("RELEASE_TAG", ""),
+              "attempt": int(os.environ.get("CORRELATION_ATTEMPT", "0")),
               "publicationId": acquisition["publicationId"],
               "releaseId": acquisition["releaseId"],
               "assetId": acquisition["assetId"],
@@ -107,6 +146,14 @@ jobs:
           }
           Path(os.environ["RUNNER_TEMP"] + "/deployment-provenance.json").write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
           PY
+      - name: Upload correlated deployment provenance
+        if: github.event_name == 'repository_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-deployment-provenance-${{ github.event.client_payload.publication_id }}-${{ github.event.client_payload.correlation_id }}-attempt-${{ github.event.client_payload.attempt }}
+          path: ${{ runner.temp }}/deployment-provenance.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
