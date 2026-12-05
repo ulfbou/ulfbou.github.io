@@ -76,7 +76,7 @@ jobs:
           import sys
           admitted = {
               "actions/checkout", "actions/setup-dotnet", "actions/setup-python",
-              "actions/configure-pages", "actions/upload-pages-artifact",
+              "actions/configure-pages", "actions/upload-artifact", "actions/upload-pages-artifact",
               "actions/deploy-pages",
           }
           pattern = re.compile(r"^\s*(?:-\s+)?uses:\s*([^@\s]+)@", flags=re.MULTILINE)
