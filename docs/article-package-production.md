@@ -1,21 +1,44 @@
 # Production article package consumption
 
-`ulfbou/content` owns canonical article meaning and promotes immutable private GitHub Releases. This repository owns acquisition, validation, rendering and deployment. The fixture under `tools/article-package/parity/` proves compatibility only and is never a production pin.
+`ulfbou/content` owns canonical article meaning, the provider-owned `articles-stable`
+channel, and immutable private GitHub Releases. This repository owns runtime channel
+resolution, package acquisition, validation, rendering, deployment, and consumer
+provenance. The fixture under `tools/article-package/parity/` proves compatibility
+only and is never production authority.
 
-## Reviewed production pin
+## Runtime stable-channel acquisition
 
-`tools/article-package/production-pin.json` is configured only from validated immutable provider-release evidence. A configured review must bind the provider repository, full provider commit, release tag, publication ID, GitHub asset ID, exact asset filename, archive SHA-256, contract version, product and sorted expected slugs. Floating identities are rejected.
+Production deployment resolves the `articles-stable` release at runtime, downloads
+and validates `articles-stable.json`, then acquires exactly the immutable release and
+asset selected by that descriptor. There is no committed or manually maintained
+production-release pin.
 
-The private-repository credential is exposed only as `ARTICLE_PROVIDER_TOKEN` to the acquisition step. It needs read-only access to releases in `ulfbou/content`. Do not expose it to fork pull requests, generated pages, logs or artifacts. Pull requests continue to use the committed parity fixture. Production deployment must acquire the reviewed pin in a trusted branch context.
+The stable-channel descriptor binds the provider repository and commit, publication
+ID, immutable release ID and tag, asset ID and filename, archive SHA-256, contract
+version, product, and sorted expected slugs. The consumer rejects malformed channel
+descriptors, release or asset substitution, digest mismatch, unsafe archives,
+unsupported package contracts, and disagreement between the verified package and the
+channel descriptor.
+
+The private-repository credential is exposed only as `GH_TOKEN` to the acquisition
+step. It needs read-only access to releases in `ulfbou/content`. It must not reach fork
+pull requests, generated pages, logs, or artifacts. Pull requests continue to use the
+committed parity fixture; trusted production deployment performs runtime acquisition.
 
 ## Acquisition
 
 ```bash
-ARTICLE_PROVIDER_TOKEN=... python tools/article-package/acquire.py \
-  --pin tools/article-package/production-pin.json \
+GH_TOKEN=... python tools/article-package/acquire.py \
   --output .article-package/validated
 ```
 
-The command resolves the exact tag, verifies the release target and asset ID/name, downloads only that asset, verifies the archive SHA-256 before extraction, rejects unsafe, duplicate and symbolic-link members, then invokes the existing consumer validator. It replaces the requested output only after full validation, preserving the previous validated input on failure.
+The command resolves the provider-owned stable channel, verifies the selected
+immutable release and exact asset identity, verifies the archive SHA-256 before
+extraction, rejects unsafe, duplicate, and symbolic-link members, and invokes the
+consumer package validator. Acquisition is failure-atomic: an incomplete stage is
+removed and no requested output is presented as valid.
 
-The renderer cutover and deployment-workflow change must be made only after the real promotion evidence has populated and reviewed the production pin. Until that change, `content/articles/` remains the website build input and production cutover is not complete.
+The deployment workflow stages only verified renderer inputs, builds and tests the
+site, records consumer deployment provenance, and deploys the resulting Pages
+artifact. Provider lifecycle, approval, release construction, and stable-channel
+assignment remain outside this repository.
