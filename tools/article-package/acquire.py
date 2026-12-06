@@ -110,6 +110,87 @@ def asset(release: dict[str, Any], name: str) -> dict[str, Any]:
     return matches[0]
 
 
+def promotion_asset_name(publication_id: str) -> str:
+    return f"articles-{publication_id}.promotion.json"
+
+
+def validate_promotion(value: dict[str, Any], identity: dict[str, Any]) -> None:
+    expected = {
+        "providerRepository": identity["provider_repository"],
+        "providerCommit": identity["provider_commit"],
+        "publicationId": identity["publication_id"],
+        "packageFile": identity["asset_name"],
+        "packageSha256": identity["archive_sha256"],
+        "contractVersion": "1.0",
+        "product": "articles",
+    }
+    if value.get("schemaVersion") != 1:
+        fail("proof promotion schema mismatch")
+    for key, expected_value in expected.items():
+        if value.get(key) != expected_value:
+            fail(f"proof promotion {key} mismatch")
+    source = value.get("source")
+    if not isinstance(source, dict) or source.get("type") != "github-release" or source.get("releaseTag") != identity["release_tag"]:
+        fail("proof promotion release source mismatch")
+
+
+def acquire_exact_proof(token: str, payload_path: Path, output: Path) -> dict[str, Any]:
+    """Acquire and prove only the immutable release named by the dispatch identity."""
+    import correlation_contract
+    try:
+        identity = correlation_contract.validate(json.loads(payload_path.read_text(encoding="utf-8")))
+    except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as error:
+        fail(f"invalid proof identity: {error}")
+    if identity["attempt"] != 1:
+        fail("correlation proof requires attempt 1")
+    if output.exists():
+        fail(f"output already exists: {output}")
+    stage = output.with_name(output.name + ".stage")
+    if stage.exists():
+        shutil.rmtree(stage)
+    stage.mkdir(parents=True)
+    try:
+        release = request_json(f"{API}/repos/ulfbou/content/releases/tags/{identity['release_tag']}", token)
+        if release.get("id") != identity["release_id"]: fail("proof release ID substitution detected")
+        if release.get("tag_name") != identity["release_tag"]: fail("proof release tag substitution detected")
+        if release.get("target_commitish") != identity["provider_commit"]: fail("proof provider commit substitution detected")
+        package_asset = asset(release, identity["asset_name"])
+        if package_asset.get("id") != identity["asset_id"]: fail("proof asset ID substitution detected")
+        promotion_name = promotion_asset_name(identity["publication_id"])
+        promotion_asset = asset(release, promotion_name)
+        promotion_path = stage / promotion_name
+        download_asset(promotion_asset["id"], token, promotion_path)
+        try:
+            promotion = json.loads(promotion_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as error:
+            fail(f"invalid proof promotion metadata: {error}")
+        if not isinstance(promotion, dict): fail("invalid proof promotion metadata: object required")
+        validate_promotion(promotion, identity)
+        archive = stage / identity["asset_name"]
+        download_asset(identity["asset_id"], token, archive)
+        if sha256(archive) != identity["archive_sha256"]: fail("proof archive SHA-256 mismatch")
+        package = stage / "package"
+        extract_safely(archive, package)
+        verification = consumer.verify(package)
+        evidence = {
+            "schemaVersion": "1.0", "proofEvent": "article-release-correlation-proof",
+            "correlationId": identity["correlation_id"], "attempt": identity["attempt"],
+            "providerRepository": identity["provider_repository"], "providerCommit": identity["provider_commit"],
+            "publicationId": identity["publication_id"], "stableChannel": identity["stable_channel"],
+            "releaseTag": identity["release_tag"], "releaseId": identity["release_id"],
+            "assetId": identity["asset_id"], "assetName": identity["asset_name"],
+            "archiveSha256": identity["archive_sha256"], "promotionAssetId": promotion_asset["id"],
+            "promotionAssetName": promotion_name, "websitePackageVerification": verification,
+            "stableLookupPerformed": False, "pagesDeploymentPerformed": False,
+        }
+        (stage / "acquisition.json").write_text(json.dumps(evidence, sort_keys=True, indent=2)+"\n", encoding="utf-8", newline="\n")
+        shutil.rmtree(package); archive.unlink(); promotion_path.unlink(); stage.replace(output)
+        return evidence
+    except BaseException:
+        shutil.rmtree(stage, ignore_errors=True)
+        raise
+
+
 def acquire(token: str, output: Path) -> dict[str, Any]:
     if output.exists():
         fail(f"output already exists: {output}")
