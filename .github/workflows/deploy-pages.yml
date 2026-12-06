@@ -68,19 +68,16 @@ jobs:
           CLIENT_PAYLOAD: ${{ toJson(github.event.client_payload) }}
         run: |
           mkdir -p "$RUNNER_TEMP/article-proof-evidence"
-          printf '%s
-' "$CLIENT_PAYLOAD" > "$RUNNER_TEMP/client-payload.json"
+          printf '%s\n' "$CLIENT_PAYLOAD" > "$RUNNER_TEMP/client-payload.json"
           if test -z "$GH_TOKEN"; then
-            printf '%s
-' '{"result":"failure","reason":"CONTENT_RELEASE_READ_TOKEN is required"}' > "$RUNNER_TEMP/article-proof-evidence/failure.json"
+            printf '%s\n' '{"result":"failure","reason":"CONTENT_RELEASE_READ_TOKEN is required"}' > "$RUNNER_TEMP/article-proof-evidence/failure.json"
             exit 2
           fi
           if python -c 'import sys; from pathlib import Path; sys.path.insert(0, "tools/article-package"); import acquire; acquire.acquire_exact_proof(sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]))' "$GH_TOKEN" "$RUNNER_TEMP/client-payload.json" "$RUNNER_TEMP/article-proof" > "$RUNNER_TEMP/article-proof-evidence/stdout.txt" 2> "$RUNNER_TEMP/article-proof-evidence/stderr.txt"; then
             cp "$RUNNER_TEMP/article-proof/acquisition.json" "$RUNNER_TEMP/article-proof-evidence/acquisition.json"
           else
             status=$?
-            printf '{"result":"failure","exitCode":%s}
-' "$status" > "$RUNNER_TEMP/article-proof-evidence/failure.json"
+            printf '{"result":"failure","exitCode":%s}\n' "$status" > "$RUNNER_TEMP/article-proof-evidence/failure.json"
             exit "$status"
           fi
       - name: Upload durable correlation-proof evidence
