@@ -209,6 +209,7 @@ jobs:
   deploy:
     name: Deploy Pages artifact
     needs: build
+    if: always() && needs.build.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
