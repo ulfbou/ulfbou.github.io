@@ -498,7 +498,7 @@ public static class ArticlePublisher
             return true;
         }
 
-        if (!decoded.StartsWith('/', StringComparison.Ordinal) ||
+        if (!decoded.StartsWith("/", StringComparison.Ordinal) ||
             decoded.StartsWith("//", StringComparison.Ordinal) ||
             decoded.Length == 1 ||
             decoded.Contains('\\') ||
