@@ -23,7 +23,7 @@ public static class ArticlePublisher
     };
     private static readonly UTF8Encoding Utf8 = new(false);
     private static readonly Regex Slug = new("^[a-z0-9]+(?:-[a-z0-9]+)*$", RegexOptions.CultureInvariant);
-    private static readonly Regex Link = new(@"\[([^\]]+)\]\((https?://[^\s)]+)\)", RegexOptions.CultureInvariant);
+    private static readonly Regex Link = new(@"\[([^\]]+)\]\(([^\s)]*)\)", RegexOptions.CultureInvariant);
     private static readonly Regex Emphasis = new(@"([*_])([^*_\r\n]+)\1", RegexOptions.CultureInvariant);
     private static readonly HashSet<string> AllowedStatuses = new(
         ["draft", "candidate", "planned", "published", "withdrawn", "private"],
@@ -469,16 +469,58 @@ public static class ArticlePublisher
         foreach (Match match in Link.Matches(encoded))
         {
             result.Append(RenderEmphasis(encoded[offset..match.Index]));
-            result.Append("<a href=\"")
-                .Append(match.Groups[2].Value)
-                .Append("\">")
-                .Append(RenderEmphasis(match.Groups[1].Value))
-                .Append("</a>");
+            if (TryGetSafeLinkDestination(match.Groups[2].Value, out var destination))
+            {
+                result.Append("<a href=\"")
+                    .Append(destination)
+                    .Append("\">")
+                    .Append(RenderEmphasis(match.Groups[1].Value))
+                    .Append("</a>");
+            }
+            else
+            {
+                result.Append(RenderEmphasis(match.Value));
+            }
             offset = match.Index + match.Length;
         }
 
         result.Append(RenderEmphasis(encoded[offset..]));
         return result.ToString();
+    }
+
+    private static bool TryGetSafeLinkDestination(string encodedDestination, out string destination)
+    {
+        destination = encodedDestination;
+        var decoded = WebUtility.HtmlDecode(encodedDestination);
+        if (decoded.StartsWith("http://", StringComparison.Ordinal) ||
+            decoded.StartsWith("https://", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        if (!decoded.StartsWith('/', StringComparison.Ordinal) ||
+            decoded.StartsWith("//", StringComparison.Ordinal) ||
+            decoded.Length == 1 ||
+            decoded.Contains('\\') ||
+            decoded.Any(character => char.IsWhiteSpace(character) || char.IsControl(character) ||
+                character is '\u2028' or '\u2029'))
+        {
+            return false;
+        }
+
+        string unescaped;
+        try { unescaped = Uri.UnescapeDataString(decoded); }
+        catch (UriFormatException) { return false; }
+        if (unescaped.IndexOf('\0') >= 0 || unescaped.Contains('\\') ||
+            !string.Equals(unescaped, decoded, StringComparison.Ordinal) &&
+                (decoded.Contains("%2f", StringComparison.OrdinalIgnoreCase) ||
+                 decoded.Contains("%5c", StringComparison.OrdinalIgnoreCase)))
+        {
+            return false;
+        }
+
+        var path = unescaped.Split('?', '#')[0];
+        return !path.Split('/').Any(segment => segment is "." or "..");
     }
 
     private static string RenderEmphasis(string value) =>
