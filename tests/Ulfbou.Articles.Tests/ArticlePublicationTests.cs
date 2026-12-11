@@ -355,6 +355,67 @@ public sealed class ArticlePublicationTests
     }
 
     [Fact]
+    public void SafeRootRelativeMarkdownLinksAreRenderedAndUnsafeDestinationsRemainLiteral()
+    {
+        using var fixture = new Fixture();
+        fixture.WriteBody("# Bias\n\n[Bias](/articles/bias/)\n\n[Detailed](/articles/example?view=full#section)\n\n[HTTP](http://example.com/path)\n");
+        fixture.WriteArticle("published", approved: true);
+        fixture.Generate();
+        var html = fixture.Read("articles/bias/index.html");
+        Assert.Contains("<a href=\"/articles/bias/\">Bias</a>", html);
+        Assert.Contains("<a href=\"/articles/example?view=full#section\">Detailed</a>", html);
+        Assert.Contains("<a href=\"http://example.com/path\">HTTP</a>", html);
+    }
+
+    [Theory]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("JAVASCRIPT:alert(1)")]
+    [InlineData("JaVaScRiPt:alert(1)")]
+    [InlineData("data:text/html,test")]
+    [InlineData("vbscript:msgbox(1)")]
+    [InlineData("file:///etc/passwd")]
+    [InlineData("mailto:user@example.com")]
+    [InlineData("tel:+123456789")]
+    [InlineData("//example.com/path")]
+    [InlineData("relative/path")]
+    [InlineData("./relative/path")]
+    [InlineData("../relative/path")]
+    [InlineData("/articles/../admin")]
+    [InlineData("/articles/%2e%2e/admin")]
+    [InlineData("/articles/%2E%2E/admin")]
+    [InlineData("/articles/%2fadmin")]
+    [InlineData("/articles/%5cadmin")]
+    [InlineData("/articles\\admin")]
+    [InlineData("/")]
+    [InlineData("")]
+    public void UnsafeOrUnsupportedMarkdownDestinationsRemainLiteral(string destination)
+    {
+        using var fixture = new Fixture();
+        var markdown = $"# Bias\n\nBefore [Candidate]({destination}) after.\n";
+        fixture.WriteBody(markdown);
+        fixture.WriteArticle("published", approved: true);
+        var exception = Record.Exception(() => fixture.Generate());
+        Assert.Null(exception);
+        var html = fixture.Read("articles/bias/index.html");
+        Assert.DoesNotContain(">Candidate</a>", html, StringComparison.Ordinal);
+        Assert.Contains("Before ", html);
+        Assert.Contains(" after.", html);
+    }
+
+    [Fact]
+    public void MalformedMarkdownDoesNotThrowOrCorruptSurroundingText()
+    {
+        using var fixture = new Fixture();
+        fixture.WriteBody("# Bias\n\nBefore [broken]( after and [missing](https://example.com after.\n");
+        fixture.WriteArticle("published", approved: true);
+        var exception = Record.Exception(() => fixture.Generate());
+        Assert.Null(exception);
+        var html = fixture.Read("articles/bias/index.html");
+        Assert.Contains("Before ", html);
+        Assert.Contains(" after", html);
+    }
+
+    [Fact]
     public void ApprovedMarkdownEmphasisRendersInsideAndOutsideLinksWithoutChangingHref()
     {
         using var fixture = new Fixture();
