@@ -394,10 +394,10 @@ public sealed class ArticlePublicationTests
         var markdown = $"# Bias\n\nBefore [Candidate]({destination}) after.\n";
         fixture.WriteBody(markdown);
         fixture.WriteArticle("published", approved: true);
-        var exception = Record.Exception(fixture.Generate);
+        var exception = Record.Exception(() => fixture.Generate());
         Assert.Null(exception);
         var html = fixture.Read("articles/bias/index.html");
-        Assert.DoesNotContain($"href=\"{destination}", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(">Candidate</a>", html, StringComparison.Ordinal);
         Assert.Contains("Before ", html);
         Assert.Contains(" after.", html);
     }
@@ -408,7 +408,7 @@ public sealed class ArticlePublicationTests
         using var fixture = new Fixture();
         fixture.WriteBody("# Bias\n\nBefore [broken]( after and [missing](https://example.com after.\n");
         fixture.WriteArticle("published", approved: true);
-        var exception = Record.Exception(fixture.Generate);
+        var exception = Record.Exception(() => fixture.Generate());
         Assert.Null(exception);
         var html = fixture.Read("articles/bias/index.html");
         Assert.Contains("Before ", html);
