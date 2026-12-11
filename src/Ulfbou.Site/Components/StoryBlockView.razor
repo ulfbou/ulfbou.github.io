@@ -68,7 +68,10 @@
 
         case StoryBlockType.Callout:
             <aside class="story-callout">
-                <p>@Text("text")</p>
+                @foreach (var paragraph in DisplayParagraphs("text"))
+                {
+                    <p>@paragraph</p>
+                }
             </aside>
             break;
 
@@ -130,6 +133,12 @@
         ?? throw new InvalidOperationException(
             $"Block '{Block.Id}' has no '{name}' string.");
 
+    private IEnumerable<string> DisplayParagraphs(string name) =>
+        Text(name)
+            .Replace("\\r\\n", "\n", StringComparison.Ordinal)
+            .Replace("\\n", "\n", StringComparison.Ordinal)
+            .Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
     private IEnumerable<string> Strings(string name) =>
         Block.Payload
             .GetProperty(name)
