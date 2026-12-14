@@ -136,3 +136,17 @@ The repository contains a static `/aws/` index that links to `/aws/ai/`, describ
 ### Transitional and target behavior
 
 The existing static AWS assets and index are implementation evidence, not proof that every learning contract is satisfied or publicly deployed. The target is a coherent `/aws/ai/` index and admitted experiences that meet this document. Any browser-local state must be reconciled with the learner-state boundary, remain optional, and never become semantic or publication authority.
+
+## Provisional learning-domain separation (not an accepted ADR)
+
+The owner has agreed to explore Alternative D as a **direction only**, without accepting its proposed decisions. This paragraph records a review boundary, not an implementation mandate, migration, contract change, or permission to create a new repository.
+
+Distinguish (1) canonical knowledge and approved authored learning material, (2) learning activities and presentation, (3) assessment contracts and evaluation, (4) learner observations, and (5) interpretations inferred from evidence. An application may consume another domain's approved artifacts without acquiring authority over their meaning. Do not assume that all learning material is a Quizitor question, that every flashcard is assessed, or that a shared publication pipeline requires a universal learning-object schema.
+
+Existing accepted decisions and contracts retain authority. Any cross-product concept identity, relationship contract, reusable explanation format, shared learner model, or new repository requires a separate evidence-based decision. No POC 0.1 schema changes, publication changes, roadmap reprioritization, or new implementation are authorized by this direction.
+
+## Learning and assessment integration: provisional direction
+
+The learning area can present conceptual explanations, guided comparisons, flashcards, and assessment experiences without requiring one universal activity schema. Quizitor is a potential assessment producer/consumer within the learning area, not the authority for all educational knowledge. The website owns route admission, accessibility of rendered interactions, composition, deployment and recovery; it does not redefine canonical learning meaning, question correctness or learner evidence.
+
+No new route allocation, universal learning renderer, analytics service, account system, publication contract, or Quizitor dependency is approved. A future integration should identify its exact published application/content release inputs and independently validate the existing platform ownership and privacy boundaries.

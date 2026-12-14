@@ -160,3 +160,15 @@ Static composition is not:
 - publication authorization;
 - a mechanism for promoting private or candidate content;
 - evidence that the target composer, plan, manifest, validator, or immutable-artifact pipeline already exists.
+
+## Python-first module integration direction
+
+The `ulfbou.github.io` ecosystem, including this website, `ulfbou/content`, and `ulfbou/quizitor`, is transitioning to Python-first. New composition, artifact verification, registry admission and release-orchestration tooling should prefer Python where suitable. Python-first does not require eliminating justified browser-side JavaScript or replacing an existing implementation without an evidence-based migration decision. The Quizitor POC must not add avoidable dependencies on a stack selected for replacement.
+
+An independently released Quizitor application may request website publication but cannot publish directly to Pages. The platform retains authority for route and emitted-file admission, clean composition, authorization, deployment and recovery. Registration is a technical allocation/admission step, not content approval or publication permission. A minimal declarative registry may be housed under website governance for the POC; this is not a decision to create a separate registry repository or service.
+
+The existing `docs/contracts/routes-and-output-ownership.md` remains controlling for website output permissions. Module route registration uses deterministic idempotent normalization of absolute paths rooted at website wwwroot. Ownership conflict is based on normalized path equality, not parent/child prefix overlap; actual emitted-file collisions and protected paths are checked separately. Re-registration by the same owner is idempotent; retiring publication does not relinquish allocation. Multiple exact allocations per module are permitted.
+
+A module release must be immutable and accompanied by a verifiable inventory, digests, compatibility information and delivery diagnostics. Website composition selects an explicit compatible application/content pair against one registry snapshot, verifies output ownership and preserves the last valid deployment on failure. Candidate, retained stable module release, and last valid website deployment are distinct states. A dispatch or successful workflow alone is not proof of deployed identity.
+
+For the POC, prefer a bounded Python validator and existing GitHub Actions integration over a registry service, generic SDK, new deployment engine or cross-module dependency system. Existing article publication and protected website routes must not be weakened. These statements establish direction and boundaries, not a claim that module composition has already been implemented.
