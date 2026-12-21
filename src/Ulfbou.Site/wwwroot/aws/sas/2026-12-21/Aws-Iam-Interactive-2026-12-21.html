@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS IAM Interactive — 2026-12-21 | SAA-C03</title>
+<style>
+:root{--ink:#17202b;--muted:#5b6b7c;--bg:#f4f6f8;--card:#fff;--navy:#12263a;--orange:#ec7211;--blue:#1473b8;--teal:#087f6f;--red:#b42318;--amber:#9a6700;--line:#d9e1e8;--soft:#eaf2f8;--soft2:#fff4e8;--radius:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--blue)}button,input,select{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:50;background:rgba(18,38,58,.97);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.nav{max-width:1180px;margin:auto;display:flex;gap:14px;align-items:center;padding:10px 18px;flex-wrap:wrap}
+.brand{font-weight:850;letter-spacing:.2px;margin-right:auto}.brand span{color:#ffb26b}
+.nav a{color:#dcebf7;text-decoration:none;font-size:.92rem}.nav a:hover{color:#fff;text-decoration:underline}
+.progresswrap{height:6px;background:#29445d}.progressbar{height:100%;width:0;background:var(--orange);transition:width .35s}
+main{max-width:1180px;margin:auto;padding:22px 18px 70px}
+.hero{background:linear-gradient(135deg,#12263a,#174a6b 62%,#7a3b08);color:#fff;border-radius:22px;padding:34px;box-shadow:0 14px 34px rgba(18,38,58,.22)}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:800;color:#ffb26b}
+h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.05;margin:.25em 0}h2{font-size:clamp(1.55rem,3vw,2.2rem);line-height:1.15;margin:.1em 0 .35em}h3{margin:.2em 0 .45em}
+.lede{font-size:1.12rem;max-width:880px;color:#e7f0f7}.hero-grid,.grid{display:grid;gap:16px}.hero-grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:22px}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:14px}.stat b{display:block;font-size:1.35rem}
+section{margin-top:34px}.section-head{max-width:900px}.muted{color:var(--muted)}.small{font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 5px 18px rgba(23,32,43,.06)}
+.grid.cols3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.grid.cols2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--soft);color:#0d4f7c;font-size:.78rem;font-weight:750;margin:2px 3px 2px 0}
+.pill.essential{background:#ffe8d6;color:#8a3c00}.pill.important{background:#e5f4f1;color:#075e52}.pill.supporting{background:#eef1f4;color:#526273}
+.btn{border:0;border-radius:10px;padding:10px 15px;background:var(--navy);color:#fff;font-weight:750}.btn:hover{background:#1d3d5c}.btn.orange{background:var(--orange)}.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn.teal{background:var(--teal)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
+.callout{border-left:5px solid var(--orange);background:var(--soft2);padding:14px 16px;border-radius:0 12px 12px 0;margin:14px 0}
+.callout.blue{border-color:var(--blue);background:var(--soft)}.callout.red{border-color:var(--red);background:#fff0ef}.callout.teal{border-color:var(--teal);background:#e9f7f4}
+.term{border-bottom:2px dotted var(--orange);font-weight:700;position:relative;cursor:help;outline:none}
+.term::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%) translateY(4px);width:min(300px,78vw);background:#17202b;color:#fff;padding:10px 12px;border-radius:10px;font-size:.86rem;font-weight:500;line-height:1.4;opacity:0;pointer-events:none;transition:.18s;z-index:30;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.term:hover::after,.term:focus::after{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Slides */
+.slide{min-height:430px;display:flex;flex-direction:column;background:linear-gradient(160deg,#fff,#f7fafc)}
+.slide-no{color:var(--orange);font-weight:850;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
+.slide h3{font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.1;max-width:900px}
+.slide .big{font-size:1.22rem;max-width:900px}.slide ul{font-size:1.05rem;max-width:900px}.slide li{margin:.45em 0}
+.dots{display:flex;gap:6px;flex-wrap:wrap}.dot{width:11px;height:11px;border-radius:50%;border:0;background:#cbd6df;padding:0}.dot.active{background:var(--orange)}
+/* diagrams */
+.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:16px 0}.node{flex:1 1 130px;background:var(--soft);border:2px solid #bcd6ea;border-radius:13px;padding:13px;text-align:center;font-weight:750}.node small{display:block;font-weight:500;color:var(--muted)}.node.active{background:#ffe8d6;border-color:var(--orange);transform:translateY(-3px)}.arrow{align-self:center;font-size:1.4rem;color:var(--orange);font-weight:900}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}pre{background:#101c28;color:#e8f2fa;border-radius:14px;padding:18px;overflow:auto;line-height:1.65}
+.jsonkey{color:#ffb26b;background:none;border:0;padding:0;font:inherit;font-weight:800;text-decoration:underline dotted}.jsonkey:hover{color:#fff}
+.arn{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-family:ui-monospace,Consolas,monospace;font-size:clamp(.82rem,2.4vw,1.05rem)}
+.arn button{border:1px solid #bcd6ea;background:var(--soft);border-radius:9px;padding:8px 9px;font:inherit;font-weight:750}.arn button:hover,.arn button.active{background:#ffe8d6;border-color:var(--orange)}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{border-bottom:1px solid var(--line);padding:11px;text-align:left;vertical-align:top}th{background:var(--navy);color:#fff}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:0;margin:10px 0;overflow:hidden}summary{cursor:pointer;padding:16px 18px;font-weight:800;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";float:right;color:var(--orange);font-size:1.3rem}details[open] summary::after{content:"–"}.details-body{padding:0 18px 18px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.controls input,.controls select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}.controls input{flex:1 1 260px}
+/* flashcards */
+.flashwrap{perspective:1200px}.flashcard{min-height:330px;position:relative;transform-style:preserve-3d;transition:transform .55s;cursor:pointer}.flashcard.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:28px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 14px 30px rgba(23,32,43,.13)}
+.face.front{background:linear-gradient(145deg,#12263a,#17557f);color:#fff}.face.back{background:#fff;border:2px solid #bcd6ea;transform:rotateY(180deg)}
+.face .q{font-size:clamp(1.35rem,3.4vw,2.15rem);line-height:1.25;font-weight:800}.face .a{font-size:1.08rem}
+.confidence button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px}.confidence button.selected{background:var(--navy);color:#fff}
+.option{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#fff}.option:hover{border-color:var(--blue)}.option.correct{background:#e9f7f4;border-color:var(--teal)}.option.wrong{background:#fff0ef;border-color:var(--red)}
+.feedback{border-radius:12px;padding:13px 15px;margin-top:12px;display:none}.feedback.show{display:block}.feedback.good{background:#e9f7f4}.feedback.bad{background:#fff0ef}
+.meter{height:16px;background:#e6edf2;border-radius:999px;overflow:hidden}.meter>div{height:100%;background:linear-gradient(90deg,var(--teal),#e6a817,var(--red));transition:width .35s}
+.checkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.checkitem{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #edf1f4}.checkitem input{margin-top:4px;width:18px;height:18px}
+.kbd{border:1px solid #b9c6d2;border-bottom-width:3px;border-radius:6px;padding:1px 7px;background:#fff;font-family:ui-monospace,monospace;font-size:.88em}
+footer{margin-top:44px;color:var(--muted);font-size:.92rem}
+@media(max-width:640px){.hero{padding:24px}.slide{min-height:500px}.nav a{display:none}.nav a.keep{display:inline}.face{padding:21px}}
+@media print{header,.controls,.no-print{display:none}body{background:#fff}main{max-width:none}details{break-inside:avoid}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand">AWS <span>IAM</span> · 2026-12-21</div>
+    <a class="keep" href="#present">Present</a><a href="#key">Key topics</a><a href="#fine">Fine-grained</a>
+    <a href="#labs">Labs</a><a href="#flashcards">Flashcards</a><a href="#scenarios">Scenarios</a><a href="#mastery">Mastery</a>
+    <span id="progressText" class="small">0% mastered</span>
+  </div>
+  <div class="progresswrap"><div class="progressbar" id="progressBar"></div></div>
+</header>
+
+<main>
+<!-- 0. ORIENTATION -->
+<div class="hero" id="top">
+  <div class="eyebrow">SAA-C03 · Domain 1: Design Secure Architectures (30%) · Tasks 1.1 + 1.2</div>
+  <h1>Who may do what, to which resource — and why was it denied?</h1>
+  <p class="lede">Today is <strong>IAM</strong>: identities, policies, roles and permission evaluation. The bridge from last week is one sentence:
+  <strong>network reachability is not AWS API permission.</strong> A workload can reach
+  <span class="term" tabindex="0" data-tip="Amazon S3: object storage. Today: s3:GetObject reads an object; s3:ListBucket lists a bucket. They are separate actions.">Amazon S3</span>
+  perfectly and still receive <code>AccessDenied</code>.</p>
+  <div class="hero-grid">
+    <div class="stat"><b>1</b>Big picture first: 12-slide presentation</div>
+    <div class="stat"><b>20</b>Fine-grained objectives IAM-1.1 → IAM-10.1</div>
+    <div class="stat"><b>14</b>Critical distinctions to discriminate</div>
+    <div class="stat"><b>45</b>Mastery checks M-01 → M-45</div>
+  </div>
+  <p class="small" style="color:#dcebf7">How to use this page: <strong>present → map → drill down → manipulate → retrieve → decide → self-check.</strong>
+  Hover or focus any <span class="term" tabindex="0" data-tip="Tooltips give the one-line definition plus the exam consequence. Use them when a term blocks you, then say the definition aloud without looking.">dotted term</span> for a tooltip.</p>
+</div>
+
+<div class="callout blue"><strong>Final competence:</strong> analyse an unknown workload and choose identities, roles and policies that grant exactly the necessary permissions — without long-lived credentials or unnecessarily broad access — and explain why an API call is allowed or denied.</div>
+
+<!-- 1. PRESENTATION -->
+<section id="present">
+  <div class="section-head">
+    <div class="eyebrow" style="color:var(--orange)">Step 1 · Interactive presentation</div>
+    <h2>Key topics first</h2>
+    <p class="muted">Dual coding + elaborative interrogation: read the big idea, inspect the diagram in words, then answer “say it in 10 seconds” aloud before moving on. Keys: <span class="kbd">←</span> <span class="kbd">→</span></p>
+  </div>
+  <div class="card slide" id="slideBox" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn ghost" id="prevSlide">← Previous</button>
+    <div class="dots" id="slideDots"></div><div class="spacer"></div>
+    <span class="muted small" id="slideCount"></span>
+    <button class="btn orange" id="nextSlide">Next →</button>
+  </div>
+</section>
+
+<!-- 2. KEY MAP -->
+<section id="key">
+  <div class="section-head">
+    <div class="eyebrow" style="color:var(--orange)">Step 2 · Advance organizer</div>
+    <h2>The whole day on one map</h2>
+    <p class="muted">If you can place a new fact on this map, you can retrieve it under exam pressure.</p>
+  </div>
+  <div class="flow" aria-label="IAM decision flow">
+    <div class="node">Principal<small>user · role session · service</small></div><div class="arrow">→</div>
+    <div class="node">Authentication<small>Who are you?</small></div><div class="arrow">→</div>
+    <div class="node">Authorization<small>Action + Resource + Condition</small></div><div class="arrow">→</div>
+    <div class="node">Evaluation<small>implicit deny is the default</small></div><div class="arrow">→</div>
+    <div class="node">Allow / Deny<small>explicit Deny wins</small></div>
+  </div>
+  <div class="grid cols3" id="keyGrid"></div>
+  <div class="callout"><strong>Boundary for today:</strong> permissions boundaries, SCPs, full evaluation logic, cross-account assumption, advanced STS, IAM Identity Center and federation matter for SAA-C03, but only at the level needed for today's architecture decisions. They are P3 / later reinforcement, not today's centre.</div>
+</section>
+
+<!-- 3. FINE-GRAINED -->
+<section id="fine">
+  <div class="section-head">
+    <div class="eyebrow" style="color:var(--orange)">Step 3 · Fine-grained content</div>
+    <h2>Every objective: IAM-1.1 → IAM-10.1</h2>
+    <p class="muted">Worked example first, then faded guidance: open an objective, cover the check answer, retrieve it, then reveal. Filter by priority or search a term such as <code>trust</code>, <code>ARN</code> or <code>wildcard</code>.</p>
+  </div>
+  <div class="controls no-print">
+    <input id="objSearch" type="search" placeholder="Search objectives…" aria-label="Search objectives">
+    <select id="objPriority" aria-label="Filter by priority">
+      <option value="">All priorities</option><option>Essential</option><option>Important</option>
+    </select>
+    <button class="btn ghost" id="expandAll">Expand all</button>
+    <button class="btn ghost" id="collapseAll">Collapse all</button>
+  </div>
+  <div id="objectiveList"></div>
+</section>
+
+<!-- 4. LABS -->
+<section id="labs">
+  <div class="section-head">
+    <div class="eyebrow" style="color:var(--orange)">Step 4 · Manipulate it</div>
+    <h2>Interactive labs</h2>
+    <p class="muted">Change one variable at a time and predict the result before you look. Prediction error is what makes the correction stick.</p>
+  </div>
+
+  <div class="grid cols2">
+    <div class="card">
+      <h3>A. Policy anatomy — click each key</h3>
+      <pre>{
+  <button class="jsonkey" data-info="Version: policy language version. 2012-10-17 is the current language version, not the date you created the policy.">"Version"</button>: "2012-10-17",
+  <button class="jsonkey" data-info="Statement: one permission rule. A policy can contain several statements; each is evaluated as part of the whole.">"Statement"</button>: [{
+    <button class="jsonkey" data-info="Sid (optional): a human label for this statement. It grants nothing by itself.">"Sid"</button>: "ReadImagesOnly",
+    <button class="jsonkey" data-info="Effect: Allow or Deny. No matching Allow means implicit deny. A matching explicit Deny overrides Allow.">"Effect"</button>: "Allow",
+    <button class="jsonkey" data-info="Action: the API operation(s). s3:GetObject is narrow; s3:* is every S3 action. Several actions can share one statement.">"Action"</button>: "s3:GetObject",
+    <button class="jsonkey" data-info="Resource: what the action may act on, usually an ARN. Object actions need object ARNs such as bucket/images/*.">"Resource"</button>:
+      "arn:aws:s3:::scandishop/images/*",
+    <button class="jsonkey" data-info="Condition (optional): narrows when the statement applies, e.g. source IP, MFA, tags, s3:prefix. If the condition fails, this Allow does not apply.">"Condition"</button>: { "...": "..." }
+  }]
+}</pre>
+      <p id="policyInfo" class="callout blue" style="margin-bottom:0">Click a highlighted key. Notice what is <em>absent</em>: no <code>Principal</code> — that is normal in an identity-based policy, because the principal is whoever the policy is attached to.</p>
+    </div>
+
+    <div class="card">
+      <h3>B. ARN dissector — click each part</h3>
+      <p class="muted small">General form: <code>arn:partition:service:region:account-id:resource</code></p>
+      <div class="arn">
+        <button data-info="arn: literal prefix. Every ARN starts this way.">arn</button>:
+        <button data-info="Partition: a grouping of Regions, normally aws. Others include aws-cn and aws-us-gov.">aws</button>:
+        <button data-info="Service namespace: s3, ec2, iam, sts… It must match the Action's service prefix.">s3</button>:
+        <button data-info="Region: empty for S3 bucket/object ARNs because S3 names are global in this form. Many services require a Region here.">(region)</button>:
+        <button data-info="Account ID: empty for S3 bucket/object ARNs. IAM role ARNs include the 12-digit account ID.">(account)</button>:
+        <button data-info="Resource: bucket name, then /key for an object. scandishop/images/* means objects under the images/ prefix.">scandishop/images/*</button>
+      </div>
+      <p id="arnInfo" class="callout blue">Click a segment. Then compare: <code>arn:aws:s3:::scandishop</code> is the <strong>bucket</strong>; <code>arn:aws:s3:::scandishop/images/cat.jpg</code> is an <strong>object</strong>.</p>
+      <h3>S3 action ↔ resource matcher</h3>
+      <div class="row">
+        <button class="btn" data-s3="get">s3:GetObject</button>
+        <button class="btn ghost" data-s3="list">s3:ListBucket</button>
+      </div>
+      <p id="s3Info" class="callout teal" style="margin-bottom:0"></p>
+    </div>
+
+    <div class="card">
+      <h3>C. Policy evaluation simulator</h3>
+      <p class="muted small">Simplified to today's scope. Toggle, predict, then read the verdict.</p>
+      <label class="checkitem"><input type="checkbox" id="evAllow"> Matching explicit <strong>Allow</strong> (identity- or resource-based)</label>
+      <label class="checkitem"><input type="checkbox" id="evDeny"> Matching explicit <strong>Deny</strong> somewhere applicable</label>
+      <label class="checkitem"><input type="checkbox" id="evCond" checked> Condition on the Allow is satisfied</label>
+      <label class="checkitem"><input type="checkbox" id="evCap"> An extra cap applies (permissions boundary / SCP / session policy does not allow it)</label>
+      <div id="evResult" class="callout red" aria-live="polite"></div>
+      <p class="small muted">Real evaluation also weighs resource policies, boundaries, SCPs, session policies and service-specific controls. Today's rule that must never fail: <strong>explicit Deny &gt; explicit Allow &gt; implicit deny</strong>.</p>
+    </div>
+
+    <div class="card">
+      <h3>D. Least-privilege scope meter</h3>
+      <p class="muted small">Requirement: <em>read images from one prefix; no order data; no deletes.</em> Choose a policy and judge it.</p>
+      <div class="row">
+        <button class="btn ghost" data-scope="100|Far too broad: every S3 action on every resource. This violates least privilege even if the app 'works'.">s3:* on *</button>
+        <button class="btn ghost" data-scope="65|Still too broad: read-only, but every bucket and prefix, including order data.">s3:GetObject on *</button>
+        <button class="btn ghost" data-scope="35|Closer: right action, but the whole bucket, including orders/.">s3:GetObject on bucket/*</button>
+        <button class="btn ghost" data-scope="10|Least privilege for this requirement: one action, one prefix. Add a Condition only if the requirement needs one.">s3:GetObject on bucket/images/*</button>
+      </div>
+      <p><strong>Exposure</strong></p>
+      <div class="meter"><div id="scopeBar" style="width:10%"></div></div>
+      <p id="scopeInfo" class="callout teal" style="margin-bottom:0">Pick an option. Wildcards are not automatically wrong — they are wrong when they exceed the requirement.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>E. EC2 role flow — step through it</h3>
+    <p class="muted">This chain answers DEC-1 and DEC-4. At each step ask: <em>what breaks if this link is wrong?</em></p>
+    <div class="flow" id="roleFlow"></div>
+    <p id="roleInfo" class="callout blue" aria-live="polite"></p>
+    <div class="row no-print">
+      <button class="btn ghost" id="rolePrev">← Back</button>
+      <button class="btn orange" id="roleNext">Next step →</button>
+      <span class="muted small" id="roleCount"></span>
+    </div>
+  </div>
+</section>
+
+<!-- 5. DISTINCTIONS -->
+<section id="distinctions">
+  <div class="section-head">
+    <div class="eyebrow" style="color:var(--orange)">Step 5 · Interleaved discrimination</div>
+    <h2>Critical distinctions</h2>
+    <p class="muted">Exam questions rarely ask for definitions in isolation; they swap one half of a pair. Train the swap.</p>
+  </div>
+  <div class="card">
+    <h3>Which concept is this?</h3>
+    <p id="matchPrompt" class="big" style="font-size:1.2rem;font-weight:750"></p>
+    <div class="row" id="matchButtons"></div>
+    <div id="matchFeedback" class="feedback" aria-live="polite"></div>
+    <p class="muted small">Score: <strong id="matchScore">0 / 0</strong> · Streak: <strong id="matchStreak">0</strong></p>
+  </div>
+  <div class="tablewrap" style="margin-top:16px">
+    <table><thead><tr><th>Concept A</th><th>Concept B</th><th>Decisive difference</th><th>Architectural consequence</th></tr></thead>
+    <tbody id="distinctionBody"></tbody></table>
+  </div>
+</section>
+
+<!-- 6. FLASHCARDS -->
+<section id="flashcards">
+  <div class="section-head">
+    <div class="eyebrow" style="color:var(--orange)">Step 6 · Retrieval practice + Leitner boxes</div>
+    <h2>Flashcards</h2>
+    <p class="muted">Rate confidence <em>before</em> flipping (metacognition), answer aloud, flip, then grade honestly.
+    <strong>Know it</strong> promotes the card a box; <strong>still learning</strong> returns it to Box 1 and re-queues it soon. Shuffle to interleave topics.</p>
+  </div>
+  <div class="controls no-print">
+    <select id="deckFilter" aria-label="Deck filter">
+      <option value="">All cards</option><option value="Objective">Objectives</option>
+      <option value="Distinction">Distinctions</option><option value="Trap">Exam traps</option>
+    </select>
+    <button class="btn ghost" id="shuffleDeck">Shuffle</button>
+    <button class="btn ghost" id="resetDeck">Reset boxes</button>
+    <span class="muted small" id="deckStats"></span>
+  </div>
+  <div class="flashwrap">
+    <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Flashcard. Activate to flip.">
+      <div class="face front">
+        <div><span class="pill" id="cardTag"></span><span class="pill" id="cardBox"></span></div>
+        <p class="q" id="cardFront"></p>
+        <p class="small" style="color:#cfe2f0">Say your answer aloud, then click / press Enter to flip.</p>
+      </div>
+      <div class="face back">
+        <div><span class="pill">Answer</span></div>
+        <p class="a" id="cardBack"></p>
+        <p class="small muted" id="cardWhy"></p>
+      </div>
+    </div>
+  </div>
+  <div class="row confidence no-print" style="margin-top:14px">
+    <span class="muted small">Confidence before flipping:</span>
+    <button data-conf="Guessing">Guessing</button><button data-conf="Fairly sure">Fairly sure</button><button data-conf="Certain">Certain</button>
+    <span class="muted small" id="confNote"></span>
+  </div>
+  <div class="row no-print" style="margin-top:12px">
+    <button class="btn ghost" id="prevCard">← Previous</button>
+    <button class="btn" id="flipCard">Flip</button>
+    <div class="spacer"></div>
+    <button class="btn" id="stillLearning" style="background:var(--red)">Still learning</button>
+    <button class="btn teal" id="knowCard">Know it ✓</button>
+    <button class="btn ghost" id="nextCard">Next →</button>
+  </div>
+</section>
+
+<!-- 7. SCENARIOS -->
+<section id="scenarios">
+  <div class="section-head">
+    <div class="eyebrow" style="color:var(--orange)">Step 7 · Architectural decisions DEC-1 → DEC-6</div>
+    <h2>Choose like an architect</h2>
+    <p class="muted">One best answer. The explanation names the decisive requirement, not just the correct letter.</p>
+  </div>
+  <div id="scenarioList" class="grid cols2"></div>
+</section>
+
+<!-- 8. TRAPS -->
+<section id="traps">
+  <div class="section-head">
+    <div class="eyebrow" style="color:var(--orange)">Step 8 · Trap detection</div>
+    <h2>True or trap?</h2>
+    <p class="muted">Ten classic examination traps, some rewritten correctly so “always false” will not save you.</p>
+  </div>
+  <div class="card">
+    <p class="muted small" id="trapCount"></p>
+    <p id="trapPrompt" style="font-size:1.25rem;font-weight:800"></p>
+    <div class="row no-print">
+      <button class="btn teal" data-trap="true">True</button>
+      <button class="btn" data-trap="false" style="background:var(--red)">Trap / False</button>
+      <button class="btn ghost" id="nextTrap">Next statement →</button>
+      <span class="muted small">Score: <strong id="trapScore">0 / 0</strong></span>
+    </div>
+    <div id="trapFeedback" class="feedback" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 9. MASTERY -->
+<section id="mastery">
+  <div class="section-head">
+    <div class="eyebrow" style="color:var(--orange)">Step 9 · Metacognitive close</div>
+    <h2>Mastery checklist M-01 → M-45</h2>
+    <p class="muted">Tick only what you can do with <em>different</em> services, resource names and workloads than the examples — that transfer is the mastery standard. Anything unticked becomes tomorrow's first flashcard.</p>
+  </div>
+  <div class="row no-print" style="margin-bottom:12px">
+    <button class="btn ghost" onclick="window.print()">Print / save PDF</button>
+    <button class="btn ghost" id="clearChecks">Clear checklist</button>
+    <span class="muted small" id="checkStats"></span>
+  </div>
+  <div class="checkgrid" id="checkGrid"></div>
+
+  <div class="grid cols2" style="margin-top:16px">
+    <div class="card">
+      <h3>Priority map</h3>
+      <p><span class="pill essential">P1 Essential</span> IAM function, AuthN/AuthZ, identities, policy structure, ARN, evaluation, roles, temporary credentials, instance profiles, least privilege.</p>
+      <p><span class="pill important">P2 Important</span> Root user, managed vs inline, conditions, IMDS, Policy Simulator.</p>
+      <p><span class="pill supporting">P3 Later</span> Permissions boundaries, SCPs, cross-account roles, Identity Center, federation, session policies, advanced STS.</p>
+    </div>
+    <div class="card">
+      <h3>The four abilities</h3>
+      <ol>
+        <li><strong>Identify</strong> the right identities, policy types, roles and mechanisms.</li>
+        <li><strong>Explain</strong> how IAM, STS, instance profiles and API authorization interact.</li>
+        <li><strong>Apply</strong> policies that grant exactly the necessary permissions.</li>
+        <li><strong>Analyse</strong> why access works or fails, and justify a safer model.</li>
+      </ol>
+      <p class="muted small">Reading a policy is the floor. Judging identity + permissions + credential mechanism + constraints together is SAA-C03 competence.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Scope source:</strong> 2026-12-21 knowledge objectives (IAM, Modul 4, vecka 2, dag 1). Official deepening:
+  IAM introduction, access policies, policy evaluation logic, IAM roles, STS API reference, IAM roles for EC2, and testing policies in the AWS documentation; plus the AWS Well-Architected Framework.
+  The evaluation lab is deliberately simplified to today's scope.</p>
+  <p><a href="#top">Back to top ↑</a> · Standalone HTML — no React, no external dependencies. Progress is kept in this browser when storage is available.</p>
+</footer>
+</main>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem("iam20261221:"+k);return v?JSON.parse(v):d}catch(e){return d}},
+             set(k,v){try{localStorage.setItem("iam20261221:"+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- SLIDES: key topics first ---------- */
+const SLIDES=[
+["The central distinction","Network access ≠ API permission","A Security Group can allow HTTPS to S3 while IAM still denies s3:GetObject. Last week decided whether packets can flow; today decides whether the authenticated principal may perform the operation.","Reachability answers 'can it connect?' IAM answers 'may it do this?'","Say it in 10 seconds: why can a perfectly routed app still get AccessDenied?"],
+["IAM in one picture","IAM controls who may do what in AWS","IAM is the global AWS identity and access management service. Identities and policies belong to an AWS account, IAM itself has no separate charge, and one identity can be granted access across Regions subject to policy and other controls.","IAM governs AWS operations — not automatically the users inside your own application.","Say it: global service, account-scoped identities, operation-level control."],
+["Two different questions","Authentication vs authorization","Authentication asks 'Who is the caller?' — user credentials, temporary role credentials, federation, signed API requests. Authorization asks 'What may this principal do?' — Action, Resource, statements, conditions and other limits.","Valid credentials can still lack permission. That is not a login failure.","Say it: AuthN = identity proof. AuthZ = permission decision."],
+["Choose the identity","Users, groups, roles — and root","A user is a long-lived identity in the account. A group only collects users for shared policy attachment; it has no credentials and cannot be assumed. A role is an assumable identity with a trust policy and temporary credentials. Root is created with the account, is extremely powerful, needs MFA, should have no access keys, and is not for daily work.","Groups cannot replace roles. Modern human access normally prefers federation + roles + MFA over permanent IAM users.","Say it: which identity for a person, which for EC2, and why?"],
+["Read any policy","Version · Statement · Effect · Action · Resource · Condition","Version 2012-10-17 is the policy language version. Each Statement is a rule: Effect Allow/Deny, the Action(s), the Resource(s), and optional Conditions that narrow when it applies. Wildcards widen scope fast.","If you cannot name Action + Resource precisely, you cannot judge least privilege.","Say it: parse a statement aloud in that order."],
+["Where does permission live?","Identity-based vs resource-based; managed vs inline","Identity-based policies attach to a user, group or role and normally have no Principal. Resource-based policies attach to a resource (e.g. an S3 bucket policy, a role trust policy) and name a Principal. AWS managed policies are maintained by AWS and reusable but may be broader than needed; customer managed policies are yours, reusable and versioned; inline policies are embedded in one identity and share its lifecycle.","Wrong placement can mean the permission never applies to the caller you intended.","Say it: attached to whom, reusable by whom, maintained by whom?"],
+["Name the resource exactly","ARNs and the S3 split","An ARN is arn:partition:service:region:account:resource. For S3, arn:aws:s3:::bucket is the bucket and arn:aws:s3:::bucket/images/* is objects under a prefix. s3:ListBucket acts on the bucket; s3:GetObject acts on objects.","GetObject does not grant ListBucket, and ListBucket does not grant GetObject. Wrong ARN level = no match = implicit deny.","Say it: action first, then ask 'bucket-level or object-level?'"],
+["The default is no","Implicit deny, explicit Allow, explicit Deny","With no matching Allow, the request is implicitly denied. A matching Allow permits it unless something else blocks it. A matching explicit Deny overrides Allow. Boundaries, SCPs, session policies and resource policies can further cap the result.","An Allow is necessary in the simple model, but never sufficient by itself.","Say it: explicit Deny > explicit Allow > implicit deny."],
+["A role has two doors","Trust policy vs permissions policy","The trust policy says who may assume the role: Principal ec2.amazonaws.com, Action sts:AssumeRole. The permissions policy says what the assumed role may do: e.g. s3:GetObject on one prefix. Correct permissions cannot fix a wrong trust, and a correct trust grants no S3 access by itself.","Two different failures look identical from the app: 'it cannot get in' vs 'it got in but may do nothing'.","Say it: trust = who can become the role. Permissions = what the role can do."],
+["Short-lived by design","STS and temporary credentials","AWS STS issues temporary credentials: access key ID + secret access key + session token + expiry. Role sessions use them, SDK credential chains can fetch and refresh them, and they remove secrets from application code. Long-lived access keys can leak via code, logs and config and need manual rotation/revocation.","Temporary does not mean harmless: leaked temporary credentials work until they expire.","Say it: name all four components without looking."],
+["How EC2 receives a role","Instance profile + IMDSv2","An instance profile is the container that passes one IAM role to an EC2 instance. Applications use the SDK / Instance Metadata Service locally to obtain temporary credentials. IMDSv2 uses a session-token mechanism and reduces certain risks versus older patterns, but it does not make a compromised instance safe.","Role is the identity; instance profile is the EC2 coupling. They are not synonyms.","Say it: EC2 → instance profile → role → STS credentials → API call."],
+["Narrow, then verify","Least privilege + Policy Simulator","Least privilege means minimum actions, minimum resources, relevant conditions, restrained wildcards, and separate roles for different needs. The IAM Policy Simulator evaluates specified actions/resources/conditions and compares policy changes — but it does not run the real operation, prove network access, or prove the resource exists.","A simulated Allow is evidence about policy logic, not proof the application works.","Say it: narrow the Allow; do not sprinkle Deny everywhere to compensate for a broad Allow."]
+];
+let slideI=0;
+function renderSlide(){
+  const [k,t,big,bullets,say]=SLIDES[slideI];
+  $("#slideBox").innerHTML=`<div class="slide-no">${slideI+1} / ${SLIDES.length} · ${k}</div>
+    <h3>${t}</h3><p class="big">${big}</p>
+    <div class="callout blue"><strong>Exam consequence:</strong> ${bullets}</div>
+    <div class="spacer"></div><p><span class="pill essential">Retrieve</span> ${say}</p>`;
+  $("#slideCount").textContent=`Slide ${slideI+1} of ${SLIDES.length}`;
+  $("#prevSlide").disabled=slideI===0; $("#nextSlide").disabled=slideI===SLIDES.length-1;
+  $("#slideDots").innerHTML=SLIDES.map((_,i)=>`<button class="dot ${i===slideI?"active":""}" data-slide="${i}" aria-label="Go to slide ${i+1}"></button>`).join("");
+  $$("#slideDots .dot").forEach(d=>d.onclick=()=>{slideI=+d.dataset.slide;renderSlide()});
+}
+$("#prevSlide").onclick=()=>{if(slideI>0){slideI--;renderSlide()}};
+$("#nextSlide").onclick=()=>{if(slideI<SLIDES.length-1){slideI++;renderSlide()}};
+document.addEventListener("keydown",e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key==="ArrowRight"&&slideI<SLIDES.length-1){slideI++;renderSlide()}
+  if(e.key==="ArrowLeft"&&slideI>0){slideI--;renderSlide()}
+});
+renderSlide();
+
+/* ---------- KEY MAP ---------- */
+const KEY=[
+["1 · IAM + AuthN/AuthZ","IAM-1.1–1.2","Global service; who vs what; network ≠ permission."],
+["2 · Identities","IAM-2.1–2.2","User, group, role, root. Choose by credential lifecycle."],
+["3 · Policies","IAM-3.1–3.3","JSON anatomy; identity vs resource; managed vs inline."],
+["4 · ARN + S3","IAM-4.1–4.2","Bucket ARN vs object ARN; ListBucket vs GetObject."],
+["5 · Evaluation","IAM-5.1–5.2","Implicit deny default; explicit Deny wins; conditions narrow."],
+["6 · Roles + trust","IAM-6.1–6.2","Who may assume vs what the role may do."],
+["7 · STS credentials","IAM-7.1–7.2","Key + secret + token + expiry; avoid long-lived keys."],
+["8 · EC2 delivery","IAM-8.1–8.2","Instance profile couples role to EC2; IMDSv2 supplies credentials."],
+["9 · Least privilege","IAM-9.1–9.2","Minimum action, resource, condition; tame wildcards."],
+["10 · Simulator","IAM-10.1","Test policy logic; never confuse simulation with reality."]
+];
+$("#keyGrid").innerHTML=KEY.map(([t,c,d])=>`<div class="card"><span class="pill">${c}</span><h3>${t}</h3><p class="muted">${d}</p></div>`).join("");
+
+/* ---------- OBJECTIVES: fine-grained ---------- */
+const OBJECTIVES=[
+["IAM-1.1","IAM's function and scope","Essential","Explain / Apply",["Global identity and access management service; identities and policies belong to an AWS account","Controls which identities may perform which AWS operations","No separate IAM charge; access can span Regions subject to policies and other controls","Governs AWS operations, not automatically your application's own user permissions"],"IAM ≠ network security: a Security Group can allow HTTPS without granting s3:GetObject.","An app reaches S3 but gets AccessDenied. Routing problem?","Not necessarily. Reachability and authorization are separate; inspect principal, Action, Resource, conditions and explicit denies."],
+["IAM-1.2","Authentication vs authorization","Essential","Explain / Apply",["Authentication: who is the caller? User credentials, temporary role credentials, federation, signed requests","Authorization: what may the principal do? Action, Resource, statements, conditions, extra limits","Both must succeed for an API call to be allowed"],"Valid credentials can lack permission.","A request is correctly signed but denied. Which stage failed?","Authorization. Authentication established identity; policy evaluation refused the operation."],
+["IAM-2.1","IAM users, groups and roles","Essential","Explain / Apply",["User: identity in the account, may have long-lived credentials, gets policies directly or via groups; not the modern first choice for humans","Group: collects users for shared permissions; no credentials, cannot contain groups, cannot assume a role as its own principal","Role: assumable identity with trust policy and temporary credentials"],"A group cannot replace a service role.","Can an EC2 app 'use an IAM group' for S3 access?","No. Use an IAM role delivered through an instance profile."],
+["IAM-2.2","AWS account root user","Important","Explain",["Created with the account; very broad power; not limited by ordinary identity-based policies","Some account tasks require root; protect with MFA; avoid root access keys","Daily work belongs to federated identities / roles"],"Root is an account-recovery identity, not an admin job title.","Why is 'just use root, it always works' an architecture failure?","Maximum blast radius, weak day-to-day accountability, and credentials that ordinary IAM policy cannot constrain."],
+["IAM-3.1","Policy structure","Essential","Apply",["Version, Statement, Sid (optional), Effect, Action, Resource, Condition","Several statements per policy; several actions per statement","Wildcards widen scope; conditions narrow when a statement applies","Version 2012-10-17 = policy language version, not creation date"],"Read Effect → Action → Resource → Condition, in that order.","What does Version tell you?","Which policy language version to interpret, currently 2012-10-17."],
+["IAM-3.2","Identity-based vs resource-based policies","Essential","Apply",["Identity-based: attached to user, group or role; normally no Principal element","Resource-based: attached to a resource, e.g. S3 bucket policy or role trust policy; names a Principal"],"Permission lives with the identity, or with the resource.","A bucket policy names Principal. Is that expected?","Yes. Resource-based policies must say who they apply to."],
+["IAM-3.3","AWS managed, customer managed, inline","Important","Explain / Apply",["AWS managed: created/maintained by AWS, reusable, may be broader than one workload needs","Customer managed: created/maintained by you, reusable, versioned, fits specific requirements","Inline: embedded in one identity, lifecycle tied to it, not reusable the same way"],"Maintained by whom? Reused by whom? Dies with whom?","Three workloads need identical custom S3-prefix access. Best fit?","A customer managed policy attached to each workload role."],
+["IAM-4.1","ARN structure","Essential","Apply",["arn:partition:service:region:account-id:resource","Partition is normally aws; service must match the action namespace","Region/account may be empty where the service defines it so, e.g. S3 bucket/object ARNs"],"An ARN names one resource scope; a near-miss ARN matches nothing.","Decode arn:aws:iam::123456789012:role/AppRole.","Partition aws, service iam, no Region (IAM is global), account 123456789012, resource role/AppRole."],
+["IAM-4.2","s3:GetObject vs s3:ListBucket","Essential","Apply",["GetObject reads an object: object ARN, e.g. arn:aws:s3:::bucket/images/*","ListBucket lists a bucket: bucket ARN, e.g. arn:aws:s3:::bucket; can be narrowed with s3:prefix conditions","Neither grants the other; a known object can be readable without bucket listing"],"Object action → object ARN. Bucket action → bucket ARN.","Policy allows GetObject on arn:aws:s3:::bucket only. Why denied?","GetObject needs an object ARN such as arn:aws:s3:::bucket/* or a narrower prefix."],
+["IAM-5.1","Implicit deny, explicit Allow, explicit Deny","Essential","Analyze",["Default: implicit deny when no applicable Allow matches","Matching explicit Allow permits, subject to other applicable controls","Matching explicit Deny overrides Allow","Boundaries, SCPs, session and resource policies can cap the outcome"],"Explicit Deny > explicit Allow > implicit deny.","Allow in one policy, explicit Deny in another applicable policy. Result?","Deny. The explicit Deny wins."],
+["IAM-5.2","Policy conditions","Important","Apply",["Conditions narrow when a statement applies: source IP, MFA, resource tags, principal attributes, service keys such as s3:prefix","A failed condition means that statement does not apply — an Allow with a failed condition is not an Allow for this request"],"Conditions refine scope; they do not create permission alone.","Allow GetObject only with MFA; request has no MFA. Result?","That Allow does not match, so implicit deny unless another Allow applies."],
+["IAM-6.1","IAM role assumption","Essential","Explain / Apply",["An authorized principal assumes a role and receives a role session with temporary credentials","For EC2, the service principal ec2.amazonaws.com must be trusted","Assumption answers 'can I become this role?' before permissions answer 'what can it do?'"],"Becoming the role and using the role are two gates.","Permissions policy is perfect but EC2 cannot obtain the role. Suspect what?","Trust policy or instance-profile coupling, not S3 permissions."],
+["IAM-6.2","Trust policy vs permissions policy","Essential","Analyze",["Trust: Principal ec2.amazonaws.com + Action sts:AssumeRole","Permissions: e.g. Action s3:GetObject + narrow object Resource","Wrong trust: service cannot assume. Missing permissions: assumed role still cannot reach S3"],"Trust = who may assume. Permissions = what the role may do.","Does a trust policy grant S3 access?","No. It only controls role assumption."],
+["IAM-7.1","Temporary security credentials","Essential","Explain",["Issued by AWS STS for role sessions","Components: access key ID, secret access key, session token, limited validity","SDK credential provider chains can obtain and refresh them","Permissions remain bounded by role policies and other controls"],"Token + expiry are what make them temporary.","Name the four components.","Access key ID, secret access key, session token, expiration."],
+["IAM-7.2","Long-lived keys vs role credentials","Essential","Analyze",["Access keys can leak via source code, logs and config; rotation/revocation is manual","Role credentials are short-lived, can be supplied automatically, and keep secrets out of app code","Temporary credentials can still be abused until expiry"],"Shorter lifetime reduces exposure; it does not erase it.","Why prefer a role over keys in EC2 config?","Automatic short-lived credentials, no stored long-lived secret, easier lifecycle."],
+["IAM-8.1","Instance profile and IAM role","Essential","Apply",["Instance profile is a container for one IAM role","It couples the role to an EC2 instance so apps can obtain temporary credentials","Used together with the Instance Metadata Service"],"Role = identity. Instance profile = EC2 delivery mechanism.","Can you attach a bare role conceptually without the profile mechanism?","For EC2 delivery, the role is passed via an instance profile (the console often creates it for you)."],
+["IAM-8.2","Instance Metadata Service (IMDS)","Important","Explain",["Available locally to the EC2 instance; SDKs use it to fetch role credentials","IMDSv2 uses a session-based token mechanism and reduces certain risks","IMDS does not protect against all code execution or credential exposure on a compromised instance"],"IMDSv2 is safer delivery, not a force field.","What security advantage does IMDSv2 add?","Session-token based metadata access, reducing several request-forgery style risks versus IMDSv1 patterns."],
+["IAM-9.1","Principle of least privilege","Essential","Apply / Analyze",["Minimum necessary actions and resources","Relevant conditions; restrained wildcards","Separate roles for workloads with different needs","Start narrow and expand from evidence, e.g. access analysis and simulation"],"Least privilege is exactness, not Deny statements everywhere.","Does least privilege require explicit Deny for everything else?","No. Implicit deny is the baseline; a narrow Allow can be sufficient depending on other policies."],
+["IAM-9.2","Wildcards and permission scope","Essential","Analyze",["s3:* = all S3 actions; s3:GetObject = one action","Resource * = everything; bucket/* = all objects; bucket/images/* = one prefix","Judge Action breadth and Resource breadth together"],"Broad action × broad resource = maximum exposure.","Rank s3:* on *, GetObject on *, GetObject on bucket/images/*.","Broadest to narrowest in that order; the last matches a read-images requirement."],
+["IAM-10.1","IAM Policy Simulator","Important","Explain / Apply",["Evaluate specified actions and resource ARNs; analyse conditions; compare policy changes","Simulation does not execute the real API operation","Simulated Allow does not guarantee real success; network and resource existence are separate checks"],"Simulator proves policy logic for the inputs you gave it — nothing more.","Simulator says Allow, app still fails. Name two non-policy causes.","Network path/endpoint problems, wrong actual principal or resource, missing resource, or controls not represented in the simulation."]
+];
+function renderObjectives(){
+  const q=$("#objSearch").value.toLowerCase(), p=$("#objPriority").value;
+  const list=OBJECTIVES.filter(o=>(!p||o[2]===p)&&JSON.stringify(o).toLowerCase().includes(q));
+  $("#objectiveList").innerHTML=list.length?list.map(o=>`
+   <details>
+     <summary><span class="pill ${o[2].toLowerCase()}">${o[2]}</span> ${o[0]} · ${o[1]} <span class="muted small">(${o[3]})</span></summary>
+     <div class="details-body">
+       <ul>${o[4].map(b=>`<li>${b}</li>`).join("")}</ul>
+       <div class="callout"><strong>Distinction:</strong> ${o[5]}</div>
+       <p><strong>Retrieve:</strong> ${o[6]}</p>
+       <button class="btn ghost reveal">Reveal answer</button>
+       <p class="feedback good"><strong>Answer:</strong> ${o[7]}</p>
+     </div>
+   </details>`).join(""):`<div class="card">No objective matches. Clear the search or priority filter.</div>`;
+  $$("#objectiveList .reveal").forEach(b=>b.onclick=()=>{b.nextElementSibling.classList.toggle("show")});
+}
+$("#objSearch").oninput=renderObjectives; $("#objPriority").onchange=renderObjectives;
+$("#expandAll").onclick=()=>$$("#objectiveList details").forEach(d=>d.open=true);
+$("#collapseAll").onclick=()=>$$("#objectiveList details").forEach(d=>d.open=false);
+renderObjectives();
+
+/* ---------- LABS ---------- */
+$$(".jsonkey").forEach(b=>b.onclick=()=>$("#policyInfo").textContent=b.dataset.info);
+$$(".arn button").forEach(b=>b.onclick=()=>{$$(".arn button").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("#arnInfo").textContent=b.dataset.info});
+const S3={
+ get:`<strong>s3:GetObject</strong> reads object content. Resource must be an <strong>object ARN</strong>: <code>arn:aws:s3:::scandishop/images/*</code>. It does <strong>not</strong> let the caller list the bucket to discover keys.`,
+ list:`<strong>s3:ListBucket</strong> lists keys in a bucket. Resource must be the <strong>bucket ARN</strong>: <code>arn:aws:s3:::scandishop</code>, optionally narrowed by an <code>s3:prefix</code> condition. It does <strong>not</strong> grant reading object content.`};
+function setS3(k){$("#s3Info").innerHTML=S3[k]}
+$$("[data-s3]").forEach(b=>b.onclick=()=>setS3(b.dataset.s3)); setS3("get");
+
+function evalPolicy(){
+  const allow=$("#evAllow").checked,deny=$("#evDeny").checked,cond=$("#evCond").checked,cap=$("#evCap").checked;
+  const box=$("#evResult"); let cls,msg;
+  if(deny){cls="callout red";msg="<strong>DENY — explicit Deny.</strong> A matching explicit Deny overrides any Allow. Find which applicable policy contains it."}
+  else if(cap){cls="callout red";msg="<strong>DENY — capped by another control.</strong> The Allow exists, but a boundary/SCP/session/resource control does not permit the operation. An Allow is not sufficient."}
+  else if(allow&&cond){cls="callout teal";msg="<strong>ALLOW — explicit Allow matches.</strong> Action, Resource and Condition match, with no explicit Deny or cap in this simplified model."}
+  else if(allow&&!cond){cls="callout red";msg="<strong>DENY — implicit deny.</strong> The Allow statement exists but its condition fails, so it does not apply to this request."}
+  else{cls="callout red";msg="<strong>DENY — implicit deny.</strong> No matching explicit Allow. Silence in IAM means no."}
+  box.className=cls; box.innerHTML=msg;
+}
+["evAllow","evDeny","evCond","evCap"].forEach(id=>$("#"+id).onchange=evalPolicy); evalPolicy();
+
+$$("[data-scope]").forEach(b=>b.onclick=()=>{
+  const [risk,msg]=b.dataset.scope.split("|");
+  $("#scopeBar").style.width=risk+"%"; $("#scopeInfo").textContent=msg;
+});
+
+const ROLE=[
+["EC2 instance","app running","The workload needs AWS API permission. It should not carry hardcoded long-lived access keys."],
+["Instance profile","container for role","The profile couples one IAM role to the instance. Break this link and the app has no role to use."],
+["Trust policy","ec2.amazonaws.com · sts:AssumeRole","The trust policy authorizes the EC2 service principal to assume the role. Wrong principal here = cannot become the role."],
+["STS session","key + secret + token + expiry","STS issues temporary credentials for the role session. The SDK obtains/refreshes them via the credential chain and IMDS."],
+["Permissions policy","s3:GetObject · images/*","Now authorization is evaluated for each API call. A perfect trust with no S3 Allow still ends in implicit deny."],
+["Amazon S3","allow or AccessDenied","Network reachability plus a matching Allow and no explicit Deny/cap produces success. Diagnose the failing gate, not 'IAM' in general."]
+];
+let roleI=0;
+function renderRole(){
+  $("#roleFlow").innerHTML=ROLE.map((r,i)=>`${i?'<div class="arrow">→</div>':""}<div class="node ${i===roleI?"active":""}">${r[0]}<small>${r[1]}</small></div>`).join("");
+  $("#roleInfo").innerHTML=`<strong>Step ${roleI+1}: ${ROLE[roleI][0]}.</strong> ${ROLE[roleI][2]}`;
+  $("#roleCount").textContent=`${roleI+1} / ${ROLE.length}`;
+  $("#rolePrev").disabled=roleI===0; $("#roleNext").disabled=roleI===ROLE.length-1;
+}
+$("#rolePrev").onclick=()=>{if(roleI>0){roleI--;renderRole()}};
+$("#roleNext").onclick=()=>{if(roleI<ROLE.length-1){roleI++;renderRole()}};
+renderRole();
+
+/* ---------- DISTINCTIONS ---------- */
+const DISTINCTIONS=[
+["Authentication","Authorization","Identity vs permission","Valid credentials can lack permission","Proving who the caller is","Deciding what the caller may do"],
+["IAM User","IAM Role","Long-lived identity vs assumable role","Wrong choice creates credential risk","A persistent identity that may hold long-lived credentials","An assumable identity used through temporary session credentials"],
+["IAM Group","IAM Role","Collection of users vs assumable identity","A group cannot replace a service role","Collects IAM users for shared policy attachment","Can be assumed by an authorized principal"],
+["Identity-based Policy","Resource-based Policy","Attached to identity vs attached to resource","Wrong placement can prevent access","Attached to a user, group or role; normally no Principal","Attached to a resource and names a Principal"],
+["Trust Policy","Permissions Policy","Who may assume vs what the role may do","An assumed role can still lack permission","Principal ec2.amazonaws.com, Action sts:AssumeRole","Action s3:GetObject on a narrow object ARN"],
+["Implicit Deny","Explicit Deny","Absence of permission vs stated prohibition","Explicit Deny can block another Allow","No matching Allow exists","A matching statement says Effect: Deny"],
+["s3:GetObject","s3:ListBucket","Object read vs bucket listing","Wrong action/ARN gives AccessDenied","Reads object content using an object ARN","Lists keys using a bucket ARN"],
+["Bucket ARN","Object ARN","Bucket resource vs object resource","Policy matches the wrong resource level","arn:aws:s3:::scandishop","arn:aws:s3:::scandishop/images/cat.jpg"],
+["AWS Managed Policy","Customer Managed Policy","AWS-maintained vs customer-controlled","Different control and reuse trade-offs","Created and maintained by AWS","Created, versioned and maintained by you"],
+["Inline Policy","Managed Policy","Embedded vs separately reusable","Affects lifecycle and governance","Embedded in one identity and dies with it","Standalone policy attachable to multiple identities"],
+["Access Keys","Temporary Credentials","Long-lived vs time-limited","Different exposure and rotation burden","Persistent key pair needing manual rotation/revocation","Key + secret + session token + expiry from STS"],
+["IAM Role","Instance Profile","Permission identity vs EC2 coupling","Role must be delivered correctly to EC2","The assumable identity with trust + permissions","The container that passes a role to an EC2 instance"],
+["Security Group","IAM Policy","Network traffic vs AWS API permission","Network access grants no S3 permission","Controls allowed network traffic flows","Controls allowed AWS API operations"],
+["Policy Simulator","Real API Call","Simulated evaluation vs actual operation","Simulated Allow guarantees no real success","Evaluates policy logic for supplied inputs","Executes against network, resource and all real controls"]
+];
+$("#distinctionBody").innerHTML=DISTINCTIONS.map(d=>`<tr><td><strong>${d[0]}</strong></td><td><strong>${d[1]}</strong></td><td>${d[2]}</td><td>${d[3]}</td></tr>`).join("");
+let match=null,matchSide=0,matchRight=0,matchTotal=0,streak=0;
+function newMatch(){
+  match=DISTINCTIONS[Math.floor(Math.random()*DISTINCTIONS.length)];
+  matchSide=Math.random()<.5?0:1;
+  $("#matchPrompt").textContent="“"+match[4+matchSide]+"”";
+  $("#matchButtons").innerHTML=[0,1].map(i=>`<button class="btn ${i?"ghost":""}" data-match="${i}">${match[i]}</button>`).join("");
+  $("#matchFeedback").className="feedback"; $("#matchFeedback").textContent="";
+  $$("[data-match]").forEach(b=>b.onclick=()=>{
+    const ok=+b.dataset.match===matchSide; matchTotal++; if(ok){matchRight++;streak++}else streak=0;
+    const f=$("#matchFeedback"); f.className="feedback show "+(ok?"good":"bad");
+    f.innerHTML=`<strong>${ok?"Correct":"Not quite"} — ${match[matchSide]}.</strong> ${match[2]}. Consequence: ${match[3]}. <button class="btn ghost" id="nextMatch" style="margin-left:8px">Next →</button>`;
+    $("#matchScore").textContent=`${matchRight} / ${matchTotal}`; $("#matchStreak").textContent=streak;
+    $("#nextMatch").onclick=newMatch;
+  });
+}
+newMatch();
+
+/* ---------- FLASHCARDS ---------- */
+const EXTRA_CARDS=[
+["Distinction","A Security Group allows HTTPS to S3. What permission has the app gained?","None by itself. The Security Group controls network traffic; IAM/resource policy controls the S3 API operation.","Trap 1"],
+["Distinction","Trust policy or permissions policy: Principal ec2.amazonaws.com + sts:AssumeRole?","Trust policy. It controls who may assume the role, not what the role may do.","IAM-6.2"],
+["Distinction","Group or role for an EC2 workload?","Role, delivered by an instance profile. A group only collects IAM users.","IAM-2.1"],
+["Distinction","Bucket ARN or object ARN for s3:ListBucket?","Bucket ARN: arn:aws:s3:::bucket. GetObject uses object ARNs.","IAM-4.2"],
+["Distinction","Implicit or explicit deny when no Allow matches?","Implicit deny. Explicit deny requires a matching Effect: Deny statement.","IAM-5.1"],
+["Distinction","Inline or customer managed for identical custom access across three roles?","Customer managed: reusable and versioned. Inline is embedded in one identity.","IAM-3.3"],
+["Trap","True or trap: temporary credentials cannot leak.","Trap. They can be exposed and abused until expiry; short lifetime limits the window.","Trap 7"],
+["Trap","True or trap: Policy Simulator Allow proves the application works.","Trap. It evaluates policy inputs; network, resource existence and real controls remain.","Trap 9"],
+["Trap","True or trap: least privilege means adding Deny everywhere.","Trap. Implicit deny is the baseline; a narrow Allow may be enough.","Trap 10"],
+["Trap","True or trap: an Allow always means the operation succeeds.","Trap. Explicit Deny, caps, conditions, network and service prerequisites can still block it.","Trap 3"],
+["Distinction","Root user or federated role for daily administration?","Federated identity assuming a role, with MFA. Root is protected, exceptional, and without access keys.","IAM-2.2"],
+["Distinction","What extra component distinguishes temporary credentials from a plain key pair?","A session token, plus a limited expiration. STS issues all components together.","IAM-7.1"],
+["Distinction","Instance profile or role: which is the identity?","The role is the identity. The instance profile is the EC2 container/coupling for that role.","IAM-8.1"],
+["Distinction","IMDSv2 protects against everything on a compromised instance — true?","No. Its session-token mechanism reduces certain risks; compromised code can still misuse available credentials.","IAM-8.2"],
+["Distinction","s3:* on * vs s3:GetObject on bucket/images/* for reading images?","The second is least privilege for that requirement: one action, one prefix.","IAM-9.2"],
+["Trap","True or trap: GetObject also grants ListBucket.","Trap. Separate actions, separate resource levels. Neither grants the other.","Trap 4"]
+];
+let ALL_CARDS=OBJECTIVES.map(o=>({tag:"Objective",front:o[0]+" · "+o[6],back:o[7],why:o[5]}))
+  .concat(EXTRA_CARDS.map(c=>({tag:c[0],front:c[1],back:c[2],why:c[3]})));
+ALL_CARDS.forEach((c,i)=>c.id=i);
+let boxes=store.get("boxes",{}), known=new Set(store.get("known",[]));
+let deck=[...ALL_CARDS], cardI=0, confidence="";
+function currentCard(){return deck[cardI]}
+function renderCard(){
+  const c=currentCard(); if(!c)return;
+  $("#flashcard").classList.remove("flipped");
+  $("#cardTag").textContent=c.tag; $("#cardBox").textContent="Box "+(boxes[c.id]||1)+" · Card "+(cardI+1)+" / "+deck.length;
+  $("#cardFront").textContent=c.front; $("#cardBack").textContent=c.back; $("#cardWhy").textContent=c.why;
+  $("#deckStats").textContent=`${known.size} marked known of ${ALL_CARDS.length} total cards`;
+  confidence=""; $$("[data-conf]").forEach(b=>b.classList.remove("selected")); $("#confNote").textContent="";
+}
+function flip(){ $("#flashcard").classList.toggle("flipped");
+  if(confidence) $("#confNote").textContent="You said: "+confidence+". Was that calibrated?"; }
+$("#flashcard").onclick=flip;
+$("#flashcard").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
+$("#flipCard").onclick=flip;
+$$("[data-conf]").forEach(b=>b.onclick=()=>{confidence=b.dataset.conf;$$("[data-conf]").forEach(x=>x.classList.toggle("selected",x===b))});
+$("#nextCard").onclick=()=>{cardI=(cardI+1)%deck.length;renderCard()};
+$("#prevCard").onclick=()=>{cardI=(cardI-1+deck.length)%deck.length;renderCard()};
+$("#knowCard").onclick=()=>{const c=currentCard();boxes[c.id]=Math.min(3,(boxes[c.id]||1)+1);known.add(c.id);
+  store.set("boxes",boxes);store.set("known",[...known]);cardI=(cardI+1)%deck.length;renderCard();updateProgress()};
+$("#stillLearning").onclick=()=>{const c=currentCard();boxes[c.id]=1;known.delete(c.id);
+  store.set("boxes",boxes);store.set("known",[...known]);
+  deck.splice(cardI,1); deck.splice(Math.min(cardI+3,deck.length),0,c); renderCard();updateProgress()};
+$("#shuffleDeck").onclick=()=>{deck.sort(()=>Math.random()-.5);cardI=0;renderCard()};
+$("#resetDeck").onclick=()=>{boxes={};known=new Set();store.set("boxes",boxes);store.set("known",[]);renderCard();updateProgress()};
+$("#deckFilter").onchange=e=>{const v=e.target.value;deck=ALL_CARDS.filter(c=>!v||c.tag===v);cardI=0;renderCard()};
+renderCard();
+
+/* ---------- SCENARIOS DEC-1..6 ---------- */
+const SCENARIOS=[
+["DEC-1 · EC2 app must read S3 objects","Best identity model?",["Hardcode an IAM user's access keys in the app config","IAM role via instance profile, narrow S3 permissions","Put the EC2 instance in an IAM group","Use the root user's access keys"],1,"Role + instance profile gives automatic temporary credentials and least-privilege permissions. Groups cannot serve workloads; stored keys create lifecycle risk."],
+["DEC-2 · Read images/ only; no orders, no deletes","Best policy?",["Allow s3:* on *","Allow s3:GetObject on arn:aws:s3:::bucket/*","Allow s3:GetObject on arn:aws:s3:::bucket/images/*","Allow s3:ListBucket on arn:aws:s3:::bucket/images/*"],2,"Exact action, exact object prefix. Option 2 exposes order objects; option 4 uses the wrong action/resource level."],
+["DEC-3 · App reaches S3, receives AccessDenied","First analytical move?",["Open the Security Group wider","Identify the principal, then check Action, Resource, conditions, implicit/explicit deny","Recreate the bucket","Assume DNS is broken"],1,"Reachability already works. Separate authorization from networking and inspect the actual caller and policy match."],
+["DEC-4 · EC2 cannot obtain its intended role; S3 permissions look correct","Most likely broken link?",["Trust policy does not allow ec2.amazonaws.com to sts:AssumeRole, or profile coupling is wrong","GetObject should be ListBucket","Policy Version should be today's date","The bucket needs a Security Group"],0,"Correct permissions cannot compensate for a trust/profile failure. Becoming the role precedes using it."],
+["DEC-5 · One policy Allows S3 read; another applicable policy explicitly Denies it","Result?",["Allow, because permissions add up","Deny, because explicit Deny overrides Allow","Allow only from EC2","Whichever policy was created last wins"],1,"Explicit Deny is decisive in policy evaluation."],
+["DEC-6 · Several human administrators, no long-lived individual keys","Best direction?",["Share one IAM user","Federated access assuming roles, with MFA","Give everyone root access keys","One IAM group with console password"],1,"Federation + role-based permissions + MFA gives individual accountability without permanent keys. Groups have no credentials to share."]
+];
+let scenarioDone=new Set(store.get("scenarios",[]));
+$("#scenarioList").innerHTML=SCENARIOS.map((s,i)=>`
+ <div class="card"><span class="pill essential">Decision</span><h3>${s[0]}</h3><p><strong>${s[1]}</strong></p>
+ ${s[2].map((o,j)=>`<button class="option" data-scen="${i}" data-opt="${j}">${"ABCD"[j]}. ${o}</button>`).join("")}
+ <div class="feedback" id="scenFb${i}"></div></div>`).join("");
+$$("[data-scen]").forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.scen,j=+b.dataset.opt,ok=j===SCENARIOS[i][3];
+  $$(`[data-scen="${i}"]`).forEach(x=>{x.classList.remove("correct","wrong");
+    if(+x.dataset.opt===SCENARIOS[i][3])x.classList.add("correct"); else if(x===b)x.classList.add("wrong")});
+  const f=$("#scenFb"+i);f.className="feedback show "+(ok?"good":"bad");
+  f.innerHTML=`<strong>${ok?"Correct":"Not the best architecture"}.</strong> ${SCENARIOS[i][4]}`;
+  scenarioDone.add(i);store.set("scenarios",[...scenarioDone]);updateProgress();
+});
+
+/* ---------- TRAPS ---------- */
+const TRAPS=[
+["A Security Group that allows HTTPS gives an application permission to read S3 objects.",false,"Security Groups control network traffic. IAM/resource policies control AWS API operations."],
+["An IAM role needs both a trust policy and a permissions policy to be useful to EC2.",true,"Trust controls assumption; permissions control what the assumed role may do."],
+["If any applicable policy contains an Allow, the operation succeeds.",false,"Explicit Deny, caps, failed conditions, network and service prerequisites can still block it."],
+["s3:GetObject and s3:ListBucket are separate actions at different resource levels.",true,"GetObject: object ARN. ListBucket: bucket ARN. Neither grants the other."],
+["A bucket ARN is sufficient Resource for s3:GetObject.",false,"Object operations need object ARNs, e.g. bucket/images/*."],
+["An IAM group can be used as the identity for an EC2 workload.",false,"Groups collect users. EC2 uses a role via an instance profile."],
+["Temporary credentials can be abused if leaked before expiry.",true,"Short lifetime limits exposure; it does not make leaked credentials harmless."],
+["A trust policy grants the role access to AWS resources.",false,"Trust grants assumption by a principal. Resource access comes from permissions/resource policies."],
+["A simulated Allow proves network access and resource existence.",false,"The simulator evaluates policy logic for supplied inputs, not the real operation."],
+["Least privilege can be achieved with a narrow Allow because implicit deny is the baseline.",true,"Explicit Deny everywhere is not required; exact Allow scope is the point, subject to other policies."]
+];
+let trapI=0,trapRight=0,trapTotal=0,trapAnswered=false;
+function renderTrap(){
+  $("#trapCount").textContent=`Statement ${trapI+1} of ${TRAPS.length}`;
+  $("#trapPrompt").textContent=TRAPS[trapI][0];
+  $("#trapFeedback").className="feedback";$("#trapFeedback").textContent="";trapAnswered=false;
+  $("#trapScore").textContent=`${trapRight} / ${trapTotal}`;
+}
+$$("[data-trap]").forEach(b=>b.onclick=()=>{
+  if(trapAnswered)return; trapAnswered=true;
+  const ok=(b.dataset.trap==="true")===TRAPS[trapI][1]; trapTotal++; if(ok)trapRight++;
+  const f=$("#trapFeedback");f.className="feedback show "+(ok?"good":"bad");
+  f.innerHTML=`<strong>${ok?"Correct":"Trap caught you"} — statement is ${TRAPS[trapI][1]?"true":"false"}.</strong> ${TRAPS[trapI][2]}`;
+  $("#trapScore").textContent=`${trapRight} / ${trapTotal}`;
+});
+$("#nextTrap").onclick=()=>{trapI=(trapI+1)%TRAPS.length;renderTrap()};
+renderTrap();
+
+/* ---------- MASTERY M-01..45 ---------- */
+const MASTERY={
+"IAM Fundamentals":["Define IAM and its main function","Explain why IAM is global","Distinguish authentication from authorization","Distinguish network access from API permission"],
+"IAM Identities":["Explain user, group and role","Choose identity type for human vs workload","Explain why groups cannot replace roles","Identify root-user risks","Justify MFA and federated human access"],
+"IAM Policies":["Interpret Version, Statement, Effect, Action, Resource, Condition","Identify Principal in a resource-based policy","Distinguish identity-based from resource-based","Compare AWS managed, customer managed, inline","Spot overly broad Action/Resource","Explain how conditions limit permission"],
+"ARN and S3":["Interpret general ARN structure","Distinguish bucket ARN from object ARN","Choose ARN for s3:GetObject","Choose ARN for s3:ListBucket","Explain why GetObject ≠ ListBucket","Judge whether a policy allows one S3 prefix"],
+"Policy Evaluation":["Explain implicit deny","Explain explicit Allow","Explain explicit Deny","Resolve Allow + explicit Deny","Know when extra policy limits must be considered"],
+"IAM Roles and STS":["Explain role assumption","Distinguish trust from permissions policy","Identify sts:AssumeRole in a trust policy","Explain STS","Name temporary-credential components","Compare temporary vs long-lived credentials"],
+"EC2 Instance Profiles":["Explain EC2 ↔ instance profile ↔ role","Explain SDK retrieval of temporary credentials","Identify IMDS function","Explain IMDSv2 security advantage"],
+"Least Privilege":["Define least privilege","Spot unnecessary actions","Spot overly broad resources","Choose minimum-permission policy for a requirement"],
+"Policy Simulator and Architecture":["Explain Policy Simulator function","Identify simulator limitations","Analyse an AccessDenied","Choose a secure IAM model for EC2","Compare IAM alternatives by security and operational complexity"]
+};
+let checks=new Set(store.get("checks",[])); let m=0;
+$("#checkGrid").innerHTML=Object.entries(MASTERY).map(([group,items])=>`
+ <div class="card"><h3>${group}</h3>${items.map(item=>{m++;const id="M-"+String(m).padStart(2,"0");
+   return `<label class="checkitem"><input type="checkbox" data-check="${id}" ${checks.has(id)?"checked":""}>
+   <span><strong>${id}:</strong> ${item}</span></label>`}).join("")}</div>`).join("");
+function renderCheckStats(){$("#checkStats").textContent=`${checks.size} / 45 mastery criteria ticked`}
+$$("[data-check]").forEach(c=>c.onchange=()=>{c.checked?checks.add(c.dataset.check):checks.delete(c.dataset.check);
+  store.set("checks",[...checks]);renderCheckStats();updateProgress()});
+$("#clearChecks").onclick=()=>{checks=new Set();store.set("checks",[]);
+  $$("[data-check]").forEach(c=>c.checked=false);renderCheckStats();updateProgress()};
+renderCheckStats();
+
+/* ---------- OVERALL PROGRESS ---------- */
+function updateProgress(){
+  const total=ALL_CARDS.length+SCENARIOS.length+45;
+  const done=known.size+scenarioDone.size+checks.size;
+  const pct=Math.round(done/total*100);
+  $("#progressBar").style.width=pct+"%";
+  $("#progressText").textContent=pct+"% mastered";
+}
+updateProgress();
+</script>
+</body>
+</html>
