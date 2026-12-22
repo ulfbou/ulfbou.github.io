@@ -161,6 +161,14 @@ Static composition is not:
 - a mechanism for promoting private or candidate content;
 - evidence that the target composer, plan, manifest, validator, or immutable-artifact pipeline already exists.
 
+## Boundary-first cross-repository interpretation
+
+The approved Boundary-First Governance Charter is interpretive guidance subordinate to AD-C01–AD-C03 and existing repository ADRs and contracts. C01–C07 identify heterogeneous responsibilities, not seven services, a central owner, or mandatory implementation components. O1–O5 apply proportionately to actual interactions: O1 preserves Quizitor-owned assessment semantics and compatibility while Content owns canonical assessment instances; O2 verifies identity and integrity of immutable artifacts actually transferred; O3 enforces website technical URL/output admission when routes or files are claimed; O4 makes actual application/content/site composition reproducible from explicit compatible inputs; O5 keeps validation, release, admission, composition, authorization, deployment and recovery evidence distinguishable.
+
+Under website D-029, technical allocation and admission do not confer semantic authority or publication permission. Under D-034, Ulf's reserved final public publication authorization remains separate from Content approval, release creation, channel selection, dispatch, registry admission, build success and deployment evidence. The current workflows are not claimed to implement a new authorization gate. Content's historical ADR 0001 identities do not supersede Quizitor's six-schema authoring contract, and article-local IKRS under Content ADR 0004 does not establish shared Quizitor identity. No new gate, repository, broker, registry service, schema, or runtime is authorized here.
+
+Architectural coherence was closed under AD-C01–AD-C03. Stage 0 and cross-repository integration readiness are separate evidence questions. Missing artifacts or unverified interfaces do not reopen architecture without a concrete material contradiction under AD-C03. Existing article publication contracts and route/output ownership remain controlling.
+
 ## Python-first module integration direction
 
 The `ulfbou.github.io` ecosystem, including this website, `ulfbou/content`, and `ulfbou/quizitor`, is transitioning to Python-first. New composition, artifact verification, registry admission and release-orchestration tooling should prefer Python where suitable. Python-first does not require eliminating justified browser-side JavaScript or replacing an existing implementation without an evidence-based migration decision. The Quizitor POC must not add avoidable dependencies on a stack selected for replacement.

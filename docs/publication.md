@@ -26,6 +26,10 @@ Evidence, observations, generated projections, templates, compilers, build scrip
 
 When authorities overlap, the most specific accepted product authority governs the meaning, while platform authority governs cross-area contracts. A conflict must be resolved by authorized review rather than by generator precedence.
 
+## Boundary-first distinction between admission and authorization
+
+For cross-repository publication, provider-side semantic approval, immutable release creation and stable-channel selection remain separate from the website's technical route/output admission (D-029) and Ulf's final authorization of the exact public revision or artifact (D-034). Dispatch receipt, successful validation, composition, deployment workflow execution or a provider's declaration that a release is public cannot substitute for D-034 authorization. Existing article channel acquisition and deployment contracts continue to describe their current behavior; this clarification does not assert that an additional approval mechanism is implemented or authorize changing those workflows. Record evidence for each applicable stage separately, without demanding unrelated O1–O5 checks for an interaction that does not occur.
+
 ## Publication authority
 
 Publication authority is the authority to decide that approved material may become public at a specified route and release.
