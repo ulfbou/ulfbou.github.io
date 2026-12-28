@@ -16,10 +16,16 @@ SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$")
 
 def validate(payload: dict) -> dict:
     if not isinstance(payload, dict): raise ValueError("payload must be an object")
-    unknown = sorted(set(payload) - set(REQUIRED))
-    missing = [k for k in REQUIRED if k not in payload]
+    unknown = sorted(set(payload) - {"identity"})
+    if "identity" not in payload: raise ValueError("missing envelope field: identity")
+    if unknown: raise ValueError("unknown envelope fields: " + ", ".join(unknown))
+    identity = payload["identity"]
+    if not isinstance(identity, dict): raise ValueError("identity must be an object")
+    unknown = sorted(set(identity) - set(REQUIRED))
+    missing = [k for k in REQUIRED if k not in identity]
     if missing: raise ValueError("missing fields: " + ", ".join(missing))
     if unknown: raise ValueError("unknown fields: " + ", ".join(unknown))
+    payload = identity
     cid = payload["correlation_id"]
     try: parsed = uuid.UUID(cid)
     except (ValueError, AttributeError, TypeError): raise ValueError("correlation_id must be canonical lowercase UUIDv4")
