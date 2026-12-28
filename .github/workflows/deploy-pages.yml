@@ -1,6 +1,6 @@
 name: Deploy portfolio
 run-name: >-
-  ${{ github.event_name == 'repository_dispatch' && format('article-publication {0} correlation {1} attempt {2}', github.event.client_payload.publication_id, github.event.client_payload.correlation_id, github.event.client_payload.attempt) || format('Deploy portfolio {0}', github.sha) }}
+  ${{ github.event_name == 'repository_dispatch' && format('article-publication {0} correlation {1} attempt {2}', github.event.client_payload.identity.publication_id, github.event.client_payload.identity.correlation_id, github.event.client_payload.identity.attempt) || format('Deploy portfolio {0}', github.sha) }}
 on:
   push:
     branches: [master]
@@ -196,7 +196,7 @@ jobs:
         if: github.event_name == 'repository_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: website-deployment-provenance-${{ github.event.client_payload.publication_id }}-${{ github.event.client_payload.correlation_id }}-attempt-${{ github.event.client_payload.attempt }}
+          name: website-deployment-provenance-${{ github.event.client_payload.identity.publication_id }}-${{ github.event.client_payload.identity.correlation_id }}-attempt-${{ github.event.client_payload.identity.attempt }}
           path: ${{ runner.temp }}/deployment-provenance.json
           if-no-files-found: error
           retention-days: 30

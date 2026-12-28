@@ -13,7 +13,7 @@ def promotion(v):
 class ProofTests(unittest.TestCase):
  def run_proof(self,v,promo=None):
   release={'id':v['release_id'],'tag_name':v['release_tag'],'target_commitish':v['provider_commit'],'assets':[{'id':v['asset_id'],'name':v['asset_name']},{'id':30,'name':acquire.promotion_asset_name(v['publication_id'])}]}
-  d=tempfile.TemporaryDirectory(); root=Path(d.name); payload=root/'payload.json'; payload.write_text(json.dumps(v)); out=root/'out'
+  d=tempfile.TemporaryDirectory(); root=Path(d.name); payload=root/'payload.json'; payload.write_text(json.dumps({'identity':v})); out=root/'out'
   def download(asset_id,token,target): target.write_text(json.dumps(promo or promotion(v))) if asset_id==30 else target.write_bytes(b'zip')
   patches=(mock.patch.object(acquire,'request_json',return_value=release),mock.patch.object(acquire,'download_asset',side_effect=download),mock.patch.object(acquire,'sha256',return_value=v['archive_sha256']),mock.patch.object(acquire,'extract_safely',side_effect=lambda a,t:t.mkdir()),mock.patch.object(acquire.consumer,'verify',return_value={'schemaVersion':'1.0','articles':3,'slugs':['bias'],'files':10}))
   return d,payload,out,patches
@@ -30,7 +30,7 @@ class ProofTests(unittest.TestCase):
  def test_attempt_other_than_one_fails_before_network(self):
   v=identity();v['attempt']=2
   with tempfile.TemporaryDirectory() as d:
-   p=Path(d)/'p';p.write_text(json.dumps(v))
+   p=Path(d)/'p';p.write_text(json.dumps({'identity':v}))
    with mock.patch.object(acquire,'request_json') as request,self.assertRaisesRegex(acquire.AcquisitionError,'attempt 1'):acquire.acquire_exact_proof('token',p,Path(d)/'out')
    request.assert_not_called()
  def test_workflow_is_non_deploying_and_failure_durable(self):
