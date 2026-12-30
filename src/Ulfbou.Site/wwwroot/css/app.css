@@ -147,6 +147,7 @@ nav a {
 
 .orbit {
     position: absolute;
+    pointer-events: none;
     right: 4vw;
     bottom: 6vh;
     width: 370px;
@@ -181,12 +182,25 @@ nav a {
 
 .orbit-item {
     position: absolute;
+    z-index: 3;
+    pointer-events: auto;
     border: 1px solid var(--line);
     background: var(--surface);
     padding: 8px 12px;
     border-radius: 99px;
     font: 11px var(--mono);
     cursor: pointer;
+}
+
+@media (max-width: 1100px) {
+    .orbit {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        width: 280px;
+        height: 280px;
+        margin: 70px auto 0;
+    }
 }
 
 .orbit-item:hover,

@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "test:orbit-hover": "node tests/orbit-hover-stability.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
